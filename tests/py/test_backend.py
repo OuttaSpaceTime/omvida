@@ -266,6 +266,15 @@ def test_highlight_keeps_each_run_of_code_apart(svc):
     assert "&lt;" in res[1], "escaped, as it goes into rich text"
 
 
+def test_highlight_reads_a_page_whole_so_its_css_is_css(svc):
+    out = svc.highlight({"lang": "html", "segments": [
+        "<style>", "  .row { display: ", "; }", "  /* one", "  two */", "</style>", "<p>hi</p>\n<b>x</b>"]})
+    assert len(out) == 7
+    assert '<span class="kw">display</span>' in out[1]
+    assert out[3].endswith('<span class="cm">/* one</span>') and out[4] == '<span class="cm">  two */</span>'
+    assert out[6].count("\n") == 1 and "hi" in out[6]
+
+
 def test_highlight_of_an_unknown_language_is_only_escaped(svc):
     assert svc.highlight({"segments": ["a < b"], "lang": "nosuchlang"}) == ["a &lt; b"]
 

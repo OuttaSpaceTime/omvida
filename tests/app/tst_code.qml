@@ -2,7 +2,7 @@ import QtQuick
 
 // Code cards in a session: running what is typed, checking it, passing, giving
 // up, and the undo and the keys around them. The session is only code cards
-// (seed_deck.py --code): a prediction, a fill, a block to write. The runner and
+// (seed_deck.py --code): a prediction, a fill, a block to write, a page. The runner and
 // the rules are the deck server's real ones, in its real sandbox.
 OmvidaTest {
   name: "code"
@@ -14,10 +14,10 @@ OmvidaTest {
   }
 
   // A session, on the card of this kind: the others are skipped past.
-  function onCard(kind) {
+  function onCard(kind, lang) {
     startSession()
     tryVerify(function() { return study.isCode }, 5000, "a code card is up")
-    while (study.card.exercise.kind !== kind) {
+    while (study.card.exercise.kind !== kind || study.card.exercise.lang !== (lang || "ruby")) {
       let at = study.card.id
       study.skip()
       tryVerify(function() { return study.phase === "answering" && study.card.id !== at }, 5000)
@@ -187,6 +187,30 @@ OmvidaTest {
     compare(item("codeBlank:0").text, "!\"$")
     compare(study.picked, 0)
     compare(study.phase, "answering")
+  }
+
+  // ---- a page ----------------------------------------------------------------------
+  function test_a_page_is_drawn_on_a_check_beside_its_target() {
+    onCard("fill", "html")
+    tryVerify(function() { return item("codeTarget").status === Image.Ready }, 10000, "the target is up before any check")
+    compare(item("codePicture").source.toString(), "", "nothing of yours yet")
+    compare(study.code.checks, 0)
+    type("justify-content: center")
+    key(Qt.Key_Return, Qt.ShiftModifier)
+    tryVerify(function() { return item("codePicture").status === Image.Ready }, 10000, "a wrong try is drawn")
+    compare(verdict(), "doesn't match")
+    verify(item("codePicture").source.toString() !== item("codeTarget").source.toString())
+    item("codeBlank:0").selectAll()
+    type("gap: 200px")
+    compare(item("codePicture").source.toString(), "", "typing takes the old one off")
+    pass()
+    compare(item("codePicture").source.toString(), item("codeTarget").source.toString(), "other CSS, the same page")
+  }
+
+  function test_other_code_has_no_pictures() {
+    onCard("fill")
+    compare(findNamed(target, "codePicture"), null)
+    compare(findNamed(target, "codeTarget"), null)
   }
 
   // ---- a prediction --------------------------------------------------------------

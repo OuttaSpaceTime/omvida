@@ -47,8 +47,8 @@ if sys.argv[2:] == ["--pre"]:
 
 if sys.argv[2:] == ["--code"]:
     # Code cards, due before anything else, with every other card suspended, so
-    # a session is only these: a prediction, a fill with two cases and a block to
-    # write. tst_code and the shots (bin/shot -a code) both use it. exercises.ts
+    # a session is only these: a prediction, a fill with two cases, a block to
+    # write and a page. tst_code and the shots (bin/shot -a code) both use it. exercises.ts
     # says what the fields are, and writes front and back; here they are short.
     code_cards = [
         ("fixturecode01", "What does <code>each</code> hand back?", {
@@ -68,6 +68,14 @@ if sys.argv[2:] == ["--code"]:
             "source": "def double(n)\n{{c1::  n * 2\n}}end",
             "cases": [{"expr": "double(2)", "goal": "4"}],
             "explain": "A method returns its last expression.",
+        }),
+        ("fixturecode04", "Push the boxes to the row's two ends.", {
+            "kind": "fill", "lang": "html", "brief": "Push the boxes to the row's two ends.",
+            "source": "<style>\n  .row { display: flex; width: 300px; {{c1::justify-content: space-between}}; }\n"
+                      "  .row div { width: 50px; height: 50px; background: teal; }\n</style>\n"
+                      "<div class=\"row\">\n  <div></div>\n  <div id=\"last\"></div>\n</div>",
+            "cases": [{"expr": "box('#last').x - box('.row').x", "goal": "250"}],
+            "explain": "<code>space-between</code> puts the free space between the items.",
         }),
     ]
     db.execute("UPDATE Card SET suspended = 1")

@@ -126,7 +126,9 @@ nothing, and no rating is asked for. That replaced the "suggest, you confirm" th
 Execute Program asks for no grade either. It moved on by itself at first; the developer wants to read the result. A slip can still be fixed: Ctrl+Z brings the card back, with the keycaps. `StudySession` holds
 the state, on its existing phases (answering, then revealed, then submitting), so undo, catching up and
 the log needed nothing new. On Anki it is an ordinary card, rated by hand; the study repo's anki-sync
-carries the exercise in a hidden field. agentic-spaced-repetition's CLAUDE.md has the rest.
+carries the exercise in a hidden field. A page's card (`lang` html, its CSS included) is drawn by the deck server's
+Chromium: a result's `picture`, and `exerciseTarget` for the solution's, PNGs shown as they come and never compared.
+A live page inside the app was not an option (Quickshell crashes loading Qt WebEngine). agentic-spaced-repetition's CLAUDE.md has the rest.
 
 **Card notes** are the one thing the app writes about a card without changing it. Ctrl+N in
 Study (N on the Cards stage) notes what should change about a card, or what to understand

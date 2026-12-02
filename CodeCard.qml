@@ -60,6 +60,36 @@ Column {
     }
   }
 
+  // What a page's code draws, under a caption. The frame keeps its place while
+  // there is nothing in it, so a check doesn't move the results under it.
+  component Picture: Column {
+    id: picture
+    property string caption
+    property string png
+    property alias imageName: image.objectName
+    spacing: Theme.spaceXs
+    UiText {
+      text: picture.caption
+      font.pixelSize: Theme.captionSize
+      color: Theme.dim
+    }
+    Rectangle {
+      width: picture.width
+      height: width * Theme.codePictureRatio
+      color: "transparent"
+      border.width: Theme.hairlineWidth
+      border.color: Theme.hairline
+      Image {
+        id: image
+        anchors.fill: parent
+        anchors.margins: Theme.hairlineWidth
+        source: picture.png !== "" ? "data:image/png;base64," + picture.png : ""
+        fillMode: Image.PreserveAspectFit
+        mipmap: true
+      }
+    }
+  }
+
   // The blanks, by index, for the keyboard. They come and go with the card.
   property var fields: ({})
   function register(field) { root.fields[field.blank] = field }
@@ -243,6 +273,28 @@ Column {
         font.pixelSize: Theme.bodySmallSize
         font.bold: true
         color: root.verdictColor
+      }
+
+      // A page as it was drawn, beside the one to get to. To look at only: the
+      // cases below decide. A prediction has no target, and is drawn once right.
+      Row {
+        visible: root.exercise !== null && root.exercise.pictured && (!root.predict || yours.png !== "")
+        width: parent.width
+        spacing: Theme.spaceMd
+        Picture {
+          id: yours
+          width: (parent.width - parent.spacing) / 2
+          caption: root.predict ? "rendered" : root.session.code.gaveUp ? "the solution" : "yours"
+          imageName: "codePicture"
+          png: root.result && root.result.picture ? root.result.picture : ""
+        }
+        Picture {
+          visible: !root.predict
+          width: yours.width
+          caption: "target"
+          imageName: "codeTarget"
+          png: root.session.code.target
+        }
       }
 
       // Every case, what it gives beside what it should. A prediction's real

@@ -98,7 +98,7 @@ Rectangle {
       })
     }
     // A code card, in a session of only those (seed_deck.py --code), as
-    // code:<kind>:<what>. kind: predict, fill or compose. what: wrong, pass, error
+    // code:<kind>:<what>. kind: predict, fill, compose or html (a page's). what: wrong, pass, error
     // or giveup, or nothing to leave it untouched. Refused under -R.
     else if (a === "code") codeDeck.running = (Quickshell.env("OMVIDA_SANDBOX") || "") !== ""
     // A study card whose front holds a <pre> block (seed_deck.py --pre). Refused under -R.
@@ -183,7 +183,7 @@ Rectangle {
   function codeCardUp() {
     var parts = driver.action.split(":")
     var study = driver.study
-    if (study.card.exercise.kind === parts[1]) { driver.codeAct(parts[2] || ""); return }
+    if (study.card.exercise.kind === parts[1] || study.card.exercise.lang === parts[1]) { driver.codeAct(parts[2] || ""); return }
     study.skip()
     whenPhase.run("answering", driver.codeCardUp)
   }
@@ -192,7 +192,8 @@ Rectangle {
   readonly property var codeAnswersFor: ({
     predict: { wrong: "[2, 4]", pass: "[1, 2]", error: "[1," },
     fill: { wrong: "select", pass: "map", error: "nope" },
-    compose: { wrong: "  n * 3\n", pass: "  n * 2\n", error: "  n *\n" }
+    compose: { wrong: "  n * 3\n", pass: "  n * 2\n", error: "  n *\n" },
+    html: { wrong: "justify-content: center", pass: "gap: 200px", error: "}</style><script>nope()</script><style>" }
   })
 
   function codeAct(what) {
@@ -203,7 +204,7 @@ Rectangle {
       study.code.giveUp()
       return
     }
-    study.code.answers = [driver.codeAnswersFor[study.card.exercise.kind][what]]
+    study.code.answers = [driver.codeAnswersFor[driver.action.split(":")[1]][what]]
     study.code.answersSet()
     study.code.check()
   }

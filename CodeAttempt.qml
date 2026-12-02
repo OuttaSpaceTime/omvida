@@ -33,6 +33,7 @@ QtObject {
   property var result: null       // the last run's result, shown as it stands
   property var html: ({})         // the code, highlighted, by segment
   property string explain: ""
+  property string target: ""      // what the solution draws (a page's card), a PNG in base64
   property int checks: 0          // failed checks on this card
   property bool gaveUp: false
   property int rating: 0          // what a pass or a give-up rates, once moved on from
@@ -53,6 +54,7 @@ QtObject {
     root.result = null
     root.html = ({})
     root.explain = ""
+    root.target = ""
     root.checks = 0
     root.gaveUp = false
     root.rating = 0
@@ -67,6 +69,10 @@ QtObject {
     wikiService.call("highlight", { segments: Exercise.segments(ex.parts), lang: ex.lang }, function(err, html) {
       // Without it the code is plain, which is no reason to say anything.
       if (!err && root.card && root.card.id === id) root.html = html
+    })
+    // On its own rather than with the card: it takes a browser's start.
+    if (ex.pictured) deck.call("exerciseTarget", { cardId: id }, function(err, res) {
+      if (!err && root.card && root.card.id === id) root.target = res.picture || ""
     })
   }
 

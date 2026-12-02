@@ -89,7 +89,9 @@ while it fits.
   Tab and Shift+Tab indent and outdent, Ctrl+Tab is the next blank); for a prediction, under each expression a `›` and a field. Under it the verdict
   as one bold line ("✓ matches", "1 of 2 match", "error") and each case, its expression small over
   `output` beside `expected`, the output green on a match and red otherwise, an error being its output,
-  in full. Syntax errors above the cases, what was printed below. No result, no such rows, for a
+  in full. Syntax errors above the cases, what was printed below. A page's card (HTML, CSS) has two pictures above the
+  cases, `yours` beside `target`: the target from the start, yours from each check until you type; a
+  prediction has one, `rendered`, once it is right. No result, no such rows, for a
   prediction: it shows nothing of the real value until it is right. Nothing runs while you type, and
   typing clears the last check's result. Shift+Enter checks (Enter too in an inline blank): the results shake (400ms, 6px) on
   a wrong answer or an error, and flash green (450ms) on one, which stays up with the card's one-clause why until a second

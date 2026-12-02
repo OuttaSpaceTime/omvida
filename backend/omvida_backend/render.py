@@ -115,8 +115,18 @@ def highlight(code: str, lang: str) -> str:
     for ttype, value in lex(code, lexer):
         text = htmlmod.escape(value)
         cls = token_class(ttype)
-        out.append(f'<span class="{cls}">{text}</span>' if cls and text.strip() else text)
+        # A span per line, so that highlight_page can cut between them.
+        out.append("\n".join(f'<span class="{cls}">{line}</span>' if cls and line.strip() else line
+                             for line in text.split("\n")))
     return "".join(out)
+
+
+def highlight_page(segments: list[str]) -> list[str]:
+    """An HTML page's runs, highlighted as the one page they are cut from: a line of
+    CSS is only CSS inside its `<style>`. The other languages read well enough a run
+    at a time, and a newline between their runs could change what they say."""
+    lines = iter(highlight("\n".join(segments), "html").split("\n"))
+    return ["\n".join(next(lines, "") for _ in range(s.count("\n") + 1)) for s in segments]
 
 
 # ---- wikilinks ---------------------------------------------------------------------

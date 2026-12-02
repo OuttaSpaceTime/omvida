@@ -98,7 +98,10 @@ class Service:
         """Code runs as highlighted html: a code card's, cut around its blanks, or the
         `<pre>` blocks of a plain card, which have `tags` to name the language by."""
         lang = str(p.get("lang", "")) or render.first_known_lang(list(p.get("tags", [])))
-        return [render.highlight(str(code), lang) for code in p.get("segments", [])]
+        segments = [str(code) for code in p.get("segments", [])]
+        if lang == "html":
+            return render.highlight_page(segments)
+        return [render.highlight(code, lang) for code in segments]
 
     def handlers(self) -> dict[str, Callable[[dict], Any]]:
         return {
