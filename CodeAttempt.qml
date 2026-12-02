@@ -12,8 +12,8 @@ import "Exercise.js" as Exercise
 // the session's, so undo, catching up and the log need nothing of code cards.
 //
 // It needs no reveal and no grade. It runs only on a check, never while typing:
-// the developer asked for that, and some runs are slow (TypeScript's compiler,
-// Postgres) or would answer the card (a prediction). A pass waits for one more
+// the developer asked for that, and some runs are slow (Postgres,
+// a page in Chromium) or would answer the card (a prediction). A pass waits for one more
 // Shift+Enter, with no step of choosing a rating. What a pass rates, and that a
 // wrong try costs nothing, are the deck server's: `rating` comes with the result.
 //

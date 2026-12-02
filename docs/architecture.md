@@ -119,7 +119,7 @@ used and rates highly. What a card is and what counts as passing are agentic-spa
 `exercises.ts` and `exercise-sandbox.ts`): `nextCard` sends what to draw and no answer, `runExercise`
 and `revealExercise` send back verdicts, shown verbatim. The app runs a card only on a check, with the
 animation, never at a pause in the typing: the developer asked for that, some runs are slow
-(TypeScript's compiler, Postgres), and a prediction's output would be its answer. Typing clears what the last
+(Postgres, a page in Chromium), and a prediction's output would be its answer. Typing clears what the last
 check said, since it was about the old code. A pass writes Good, however many tries it took, and giving up writes Again,
 each when Shift+Enter moves on from the result (or Esc ends the session on it): wrong tries cost
 nothing, and no rating is asked for. That replaced the "suggest, you confirm" this began with, because
