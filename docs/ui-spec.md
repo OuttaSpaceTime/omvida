@@ -69,7 +69,7 @@ streak, the new pool); maturity as a thin segmented bar and its legend; "Retenti
 Study now, filled, with the deck and the wiki as square icons. Below, each under a hairline and a caption: reviews
 by day (today in the middle, studied behind it with Again in red, expected ahead in the accent; five single days each
 side, then 2, 4 and 8 day totals, each bar's count above it; the bar overlay has the same chart), past
-sessions (the last five that reviewed something, a row each: when, then reviews, minutes,
+sessions (the last five that reviewed something, a row each: when, then reviews, new cards if any, minutes,
 accuracy and how many were noted, dim, with "N lapses" in red; a click opens the session's page;
 `fix all · N notes` on the caption's right, in the accent), last
 studied pages (latest review first, then coverage), recently updated, topic tiles (equal
@@ -129,7 +129,7 @@ while it fits.
 
 States: syncing (skip the sync), starting, answering, grading, revealed, submitting, blocked
 (a leech: why, its card between hairlines, rewrite/split in claude, keep as is, delete with a
-confirm, `enter continue`), done (the summary with an honest duration, accuracy, lapses, leeches;
+confirm, `enter continue`), done (the summary with how many cards were new, an honest duration, accuracy, lapses, leeches;
 related pages; a walkthrough offer per lapse; `enter start another session`, browse the wiki,
 home; the cards noted, with "fix them in claude"), error (`enter try again`). The leech and the summary set their actions as plain words
 (`PlainButton.qml`), never a row of boxes. Keys: README's table; Enter and Esc also work on a

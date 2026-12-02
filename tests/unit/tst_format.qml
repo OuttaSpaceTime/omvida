@@ -39,6 +39,13 @@ TestCase {
     compare(F.stripHtml("&#x27;s &#128512;"), "'s \u{1F600}")
   }
 
+  function test_session_headline_brackets_only_what_is_not_zero() {
+    compare(F.sessionHeadline({ cards: 24, newCards: 3, repeats: 4, minutes: 25 }), "24 cards (3 new, +4 repeats) in 25 min")
+    compare(F.sessionHeadline({ cards: 24, newCards: 0, repeats: 4, minutes: 25 }), "24 cards (+4 repeats) in 25 min")
+    compare(F.sessionHeadline({ cards: 1, newCards: 1, repeats: 0, minutes: null }), "1 card (1 new)")
+    compare(F.sessionHeadline({ cards: 5, newCards: 0, repeats: 0, minutes: 3 }), "5 cards in 3 min")
+  }
+
   function test_only_http_links_are_external() {
     verify(F.isExternalUrl("https://example.com"))
     verify(F.isExternalUrl("http://example.com"))

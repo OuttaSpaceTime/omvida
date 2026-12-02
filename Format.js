@@ -143,6 +143,17 @@ function ago(day, now) {
   return day
 }
 
+// A session summary's headline: "24 cards (3 new, +4 repeats) in 25 min",
+// each figure in the brackets only when it is not zero. New cards are among
+// the cards, so they read as a share of them; repeats come on top, hence the +.
+function sessionHeadline(s) {
+  var aside = []
+  if (s.newCards > 0) aside.push(s.newCards + " new")
+  if (s.repeats > 0) aside.push("+" + s.repeats + " repeats")
+  return plural(s.cards, "card") + (aside.length ? " (" + aside.join(", ") + ")" : "")
+    + (s.minutes !== null && s.minutes !== undefined ? " in " + durationText(s.minutes) : "")
+}
+
 // When a session started, for Home's list: "today 14:05", "yesterday 09:12",
 // a weekday within the week ("Mon 18:40"), else the day ("2026-09-28").
 var WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]

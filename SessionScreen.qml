@@ -78,8 +78,9 @@ Item {
         width: parent.width
         app: root.app
         past: true
-        // The deck's accuracy, as Home's row shows it: not recounted here.
-        summaryData: root.session ? Object.assign(Session.summary(root.rec), { accuracy: root.session.accuracy }) : null
+        // The deck's accuracy and new-card count, as Home's row shows them:
+        // not recounted here (the reviews carry no card state to count from).
+        summaryData: root.session ? Object.assign(Session.summary(root.rec), { accuracy: root.session.accuracy, newCards: root.session.newCards }) : null
         // Open notes only, as Home counts them: one resolved since is done.
         noted: root.session ? root.store.notedIds(root.session.noted) : []
         related: root.related

@@ -51,11 +51,7 @@ Column {
     spacing: Theme.spaceSm
     UiText {
       objectName: "summaryLine"
-      text: root.summaryData
-        ? Format.plural(root.summaryData.cards, "card")
-          + (root.summaryData.repeats > 0 ? " (+" + root.summaryData.repeats + " repeats)" : "")
-          + (root.summaryData.minutes !== null ? " in " + Format.durationText(root.summaryData.minutes) : "")
-        : ""
+      text: root.summaryData ? Format.sessionHeadline(root.summaryData) : ""
       font.pixelSize: Theme.headingSize
     }
     UiText {

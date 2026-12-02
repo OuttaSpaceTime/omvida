@@ -126,8 +126,8 @@ Item {
             onActivated: root.app.fixNotes(null)
           }
         }
-        // One row a session, its figures only: what it lapsed is on its
-        // page, a click away. The lapses are the one figure in colour,
+        // One row a session, its figures only (new cards among them, when
+        // there were any): what it lapsed is on its page, a click away. The lapses are the one figure in colour,
         // since they are what a session leaves to do.
         Repeater {
           model: root.store.sessions
@@ -143,7 +143,8 @@ Item {
             title: Format.sessionWhen(sessionRow.s.startTime)
             badge: sessionRow.s.lapses.length > 0 ? Format.plural(sessionRow.s.lapses.length, "lapse") : ""
             badgeColor: Theme.redText
-            note: [Format.plural(sessionRow.s.cardsReviewed, "review"), sessionRow.minutes,
+            note: [Format.plural(sessionRow.s.cardsReviewed, "review"),
+                   sessionRow.s.newCards > 0 ? sessionRow.s.newCards + " new" : "", sessionRow.minutes,
                    "accuracy " + Format.pct(sessionRow.s.accuracy),
                    sessionRow.noted > 0 ? sessionRow.noted + " noted" : ""].filter(function(t) { return t !== "" }).join(" · ")
             onActivated: root.app.nav.openSession(sessionRow.s.id)

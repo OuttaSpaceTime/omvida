@@ -172,7 +172,7 @@ OmvidaTest {
     tryVerify(function() { i = app.store.sessions.findIndex(function(s) { return s.id === "fixturesession" }); return i !== -1 }, 5000)
     var row = item("session:" + i)
     compare(row.badge, "2 lapses")
-    compare(row.note, "4 reviews · 14 min · accuracy 50% · 1 noted")
+    compare(row.note, "4 reviews · 1 new · 14 min · accuracy 50% · 1 noted")
     compare(item("homeFixAll").label, "fix all · 2 notes")
     var before = kittyCalls().length
     click("homeFixAll")
@@ -184,7 +184,7 @@ OmvidaTest {
     click("session:" + i)
     tryCompare(app.nav, "currentScreen", "session", 3000)
     var page = item("sessionScreen")
-    compare(item("summaryLine").text, "3 cards (+1 repeats) in 14 min")
+    compare(item("summaryLine").text, "3 cards (1 new, +1 repeats) in 14 min")
     compare(item("summaryNoted").text, "Noted 1 card")
     compare(findNamed(page, "studyAgainButton"), null, "no way on from a past session")
     compare(page.cards.map(function(c) { return c.id + ":" + c.ratings.join(",") }),

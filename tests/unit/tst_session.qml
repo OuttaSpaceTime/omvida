@@ -5,7 +5,7 @@ import "../../Session.js" as S
 TestCase {
   name: "Session"
 
-  function card(id, tags) { return { id: id, front: "Front <b>" + id + "</b>", tags: tags || [] } }
+  function card(id, tags, state) { return { id: id, front: "Front <b>" + id + "</b>", tags: tags || [], state: state || "review" } }
 
   function test_summary_counts_unique_cards_repeats_and_lapses() {
     var r = S.empty()
@@ -21,6 +21,16 @@ TestCase {
     compare(s.overrides, 1)
     compare(Math.round(s.accuracy * 100), 67)
     compare(s.minutes, 1)
+  }
+
+  function test_new_cards_count_once_and_only_when_new_before_the_rating() {
+    var r = S.empty()
+    r = S.rated(r, card("a", [], "new"), 1, 0, false, 1)
+    r = S.rated(r, card("b", [], "review"), 3, 0, false, 2)
+    r = S.rated(r, card("a", [], "learning"), 3, 0, true, 3)
+    r = S.rated(r, card("c", [], "new"), 3, 0, false, 4)
+    compare(S.summary(r).newCards, 2, "a and c; a's repeat is not counted again")
+    compare(S.summary(S.unrated(r, 0)).newCards, 1, "an undone rating takes its new card back")
   }
 
   function test_a_past_session_reads_as_a_record() {

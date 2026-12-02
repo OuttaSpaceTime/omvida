@@ -9,7 +9,7 @@
 function empty() {
   return {
     firstShownMs: 0, lastRatedMs: 0,
-    reviews: [],      // { cardId, front, tags, rating, suggested, repeat, ratedMs }
+    reviews: [],      // { cardId, front, tags, rating, suggested, repeat, isNew, ratedMs }
     leeches: [],      // "front (N lapses) -> action"
     wikiExplored: []
   }
@@ -22,10 +22,13 @@ function shown(rec, nowMs) {
   return rec.firstShownMs ? rec : patch(rec, { firstShownMs: nowMs })
 }
 
+// `card` is the card as it was shown, so its state is the one before this
+// rating: "new" is a card seen for the first time, as the deck server counts
+// a session's newCards.
 function rated(rec, card, rating, suggested, repeat, nowMs) {
   var review = {
     cardId: card.id, front: Format.stripHtml(card.front), tags: card.tags || [],
-    rating: rating, suggested: suggested || 0, repeat: !!repeat, ratedMs: nowMs
+    rating: rating, suggested: suggested || 0, repeat: !!repeat, isNew: card.state === "new", ratedMs: nowMs
   }
   return patch(rec, { reviews: rec.reviews.concat([review]), lastRatedMs: nowMs })
 }
@@ -54,14 +57,16 @@ function explored(rec, path) {
 // A past session's record, from the deck server's `sessions` (every review
 // in its window), so Home can show its summary as the end of a session does.
 // The server keeps no suggested rating or leech decision, so those stay
-// empty; a card rated again in the window is a repeat, as it was live.
+// empty; a card rated again in the window is a repeat, as it was live. Its
+// reviews carry no card state either: the session's own newCards stands in
+// for the count (SessionScreen, HomeScreen).
 function fromPast(session) {
   var seen = {}
   var reviews = session.reviews.map(function(r) {
     var repeat = !!seen[r.cardId]
     seen[r.cardId] = true
     return { cardId: r.cardId, front: Format.stripHtml(r.front), tags: r.tags || [], rating: r.rating,
-             suggested: 0, repeat: repeat, ratedMs: Date.parse(r.reviewedAt) }
+             suggested: 0, repeat: repeat, isNew: false, ratedMs: Date.parse(r.reviewedAt) }
   })
   return patch(empty(), {
     reviews: reviews,
@@ -72,12 +77,16 @@ function fromPast(session) {
 
 function shorten(s, n) { return s.length > n ? s.slice(0, n - 1) + "…" : s }
 
-// Unique cards, repeats, accuracy (Good or Easy share), lapses, overrides.
+// Unique cards (and how many of them were new), repeats, accuracy (Good or
+// Easy share), lapses, overrides.
 function summary(rec) {
-  var unique = {}, repeats = 0, good = 0, overrides = 0, lapses = [], lapsedIds = {}
+  var unique = {}, newCards = 0, repeats = 0, good = 0, overrides = 0, lapses = [], lapsedIds = {}
   rec.reviews.forEach(function(rv) {
     if (rv.repeat) repeats++
-    else unique[rv.cardId] = true
+    else {
+      unique[rv.cardId] = true
+      if (rv.isNew) newCards++
+    }
     if (rv.rating >= 3) good++
     if (rv.suggested && rv.suggested !== rv.rating) overrides++
     if (rv.rating === 1 && !lapsedIds[rv.cardId]) {
@@ -88,6 +97,7 @@ function summary(rec) {
   var n = rec.reviews.length
   return {
     cards: Object.keys(unique).length,
+    newCards: newCards,
     repeats: repeats,
     reviews: n,
     accuracy: n ? good / n : null,
