@@ -497,4 +497,96 @@ OmvidaTest {
     tryVerify(function() { return item("codeBlank:0").activeFocus }, 3000, "Ctrl+Tab wraps round to the first")
     verify(!study.code.blockFocused)
   }
+
+  // ---- colour, and a block after its indentation ----------------------------------
+  // The coloured text lies over the typed one, so every letter has to be in its place.
+  function verifyInkCovers(blank, ink) {
+    compare(ink.getText(0, ink.length).replace(/\u2029/g, "\n"), blank.text)   // rich text's newline
+    for (let i = 0; i <= blank.length; i++) {
+      let a = blank.positionToRectangle(i)
+      let b = ink.positionToRectangle(i)
+      verify(Math.abs(a.x - ink.x - b.x) < 1 && Math.abs(a.y - ink.y - b.y) < 1,
+             "letter " + i + ": " + a.x + "," + a.y + " and " + b.x + "," + b.y)
+    }
+  }
+
+  function indentedExercise(lang, source, expr) {
+    return JSON.stringify({ kind: "compose", lang: lang, brief: "Indented.", source: source,
+                            cases: [{ expr: expr, goal: "[2, 4]" }], explain: "So." })
+  }
+
+  function test_what_is_typed_is_coloured_in_place() {
+    onCard("compose")
+    var blank = item("codeBlank:0")
+    var ink = item("codeInk:0")
+    key(Qt.Key_Return)
+    type("if n == 1 # one")
+    verifyInkCovers(blank, ink)
+    key(Qt.Key_Return)
+    key(Qt.Key_Return)
+    type("\"<b>  & #{n}\"")
+    key(Qt.Key_Return)
+    verifyInkCovers(blank, ink)
+    tryVerify(function() { return study.code.inked[0].text === blank.text }, 3000, "the last key's colours came")
+    verify(study.code.inked[0].html.indexOf("<span class=\"kw\">if</span>") !== -1, study.code.inked[0].html)
+    verifyInkCovers(blank, ink)
+    var long = "  x = "
+    for (let i = 0; i < 60; i++) long += "word" + i + " + "
+    blank.setAnswer("a\n\n")
+    verifyInkCovers(blank, ink)
+    blank.setAnswer("\n\n" + long)
+    tryVerify(function() { return blank.lineCount > 4 }, 3000, "it wraps")
+    verifyInkCovers(blank, ink)
+  }
+
+  function test_css_in_a_pages_blank_is_css() {
+    onCard("fill", "html")
+    type("display: flex")
+    tryVerify(function() { var i = study.code.inked[0]; return i && i.text === "display: flex" && i.html.indexOf("class=\"kw\">display<") !== -1 }, 3000)
+    verifyInkCovers(item("codeBlank:0"), item("codeInk:0"))
+  }
+
+  function test_giving_up_shows_a_block_indented_and_coloured() {
+    onCard("compose")
+    rewrite(study.card.id, indentedExercise("ruby", "def f(l)\n  {{c1::l.map do |x|\n    x * 2\n  end}}\nend", "f([1, 2])"))
+    tryCompare(item("codeBrief"), "html", "Indented.", 15000)
+    compare(item("codeBlank:0").text, "  ")
+    tryVerify(function() { return item("codeBlank:0").activeFocus }, 3000)
+    type("nil")
+    key(Qt.Key_Return, Qt.ShiftModifier)
+    tryVerify(function() { return study.code.canGiveUp }, 5000)
+    key(Qt.Key_G, Qt.ControlModifier)
+    tryCompare(study, "phase", "revealed", 5000)
+    compare(item("codeBlank:0").text, "  l.map do |x|\n    x * 2\n  end")
+    compare(item("codeBlank:0").mapToItem(item("codeListing"), item("codeBlank:0").leftPadding, 0).x, item("codeListing").children[0].x,
+            "in the code's own columns")
+    tryVerify(function() { return study.code.inked[0].html.indexOf("<span class=\"kw\">do</span>") !== -1 }, 3000)
+    verifyInkCovers(item("codeBlank:0"), item("codeInk:0"))
+  }
+
+  // The first line went out indented twice, which Python refuses.
+  function test_an_indented_block_runs_as_it_looks_in_python() {
+    onCard("compose")
+    rewrite(study.card.id, indentedExercise("python", "def f(l):\n  {{c1::m = [x * 2 for x in l]\n  return m}}", "f([1, 2])"))
+    tryCompare(item("codeBrief"), "html", "Indented.", 15000)
+    tryVerify(function() { return item("codeBlank:0").activeFocus }, 3000)
+    type("m = [x * 2 for x in l]")
+    key(Qt.Key_Return)
+    type("return m")
+    compare(item("codeBlank:0").text, "  m = [x * 2 for x in l]\n  return m")
+    pass()
+  }
+
+  function test_a_block_moved_out_runs_in_python_too() {
+    onCard("compose")
+    rewrite(study.card.id, indentedExercise("python", "def f(l):\n    {{c1::m = [x * 2 for x in l]\n    return m}}", "f([1, 2])"))
+    tryCompare(item("codeBrief"), "html", "Indented.", 15000)
+    tryVerify(function() { return item("codeBlank:0").activeFocus }, 3000)
+    key(Qt.Key_Backspace)
+    type("m = [x * 2 for x in l]")
+    key(Qt.Key_Return)
+    type("return m")
+    compare(item("codeBlank:0").text, "  m = [x * 2 for x in l]\n  return m")
+    pass()
+  }
 }

@@ -185,12 +185,16 @@ Column {
               Loader {
                 id: blankLoader
                 active: piece.isBlank
+                // A block's fill reaches out by its padding, so that its text
+                // stands in the same columns as the code around it.
+                readonly property real reach: piece.modelData.multiline ? Theme.spaceXs : 0
+                x: -reach
                 readonly property real wanted: blankLoader.item ? (blankLoader.item as CodeBlank).implicitWidth : 0
                 sourceComponent: CodeBlank {
                   card: root
                   blank: piece.modelData.blank
                   multiline: !!piece.modelData.multiline
-                  width: piece.width
+                  width: piece.width + blankLoader.reach * 2
                 }
               }
             }

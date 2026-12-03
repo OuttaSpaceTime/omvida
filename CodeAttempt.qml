@@ -32,6 +32,7 @@ QtObject {
   property var answers: []        // one string per blank or prediction
   property var result: null       // the last run's result, shown as it stands
   property var html: ({})         // the code, highlighted, by segment
+  property var inked: []          // per blank, { text, html }: the answer last highlighted
   property string explain: ""
   property string target: ""      // what the solution draws (a page's card), a PNG in base64
   property int checks: 0          // failed checks on this card
@@ -53,12 +54,31 @@ QtObject {
     root.answers = []
     root.result = null
     root.html = ({})
+    root.inked = []
     root.explain = ""
     root.target = ""
     root.checks = 0
     root.gaveUp = false
     root.rating = 0
     root.blockFocused = false
+  }
+
+  // The answers' colours, again whenever they change, typed or not. Later than the
+  // change, so several in one turn are one request. Nothing waits for it: a blank
+  // carries the last colours over until it comes (Exercise.recolour).
+  onAnswersChanged: Qt.callLater(root.ink)
+  function ink() {
+    if (!root.active || root.answers.length === 0) return
+    var ex = root.card.exercise
+    var answers = root.answers
+    var runs = Exercise.answerRuns(ex.parts, answers)
+    // A page is asked about in JavaScript, and so predicted in it.
+    var lang = ex.kind === "predict" && ex.lang === "html" ? "javascript" : ex.lang
+    var id = root.card.id
+    wikiService.call("highlight", { segments: runs.segments, lang: lang }, function(err, html) {
+      if (err || !root.card || root.card.id !== id) return
+      root.inked = answers.map(function(text, i) { return { text: text, html: html[runs.at[i]] } })
+    })
   }
 
   function setUp() {
@@ -122,7 +142,7 @@ QtObject {
   // being offered the way out.
   function check() {
     if (!root.answering || !root.active) return
-    request("runExercise", { answers: root.answers }, function(res) {
+    request("runExercise", { answers: Exercise.sentAnswers(root.card.exercise.parts, root.answers) }, function(res) {
       root.result = res
       if (res.status !== "pass") root.checks++
       root.checked(res.status)
@@ -138,7 +158,7 @@ QtObject {
     request("revealExercise", {}, function(res) {
       root.gaveUp = true
       root.result = res.result
-      root.answers = res.answers
+      root.answers = Exercise.shownAnswers(root.card.exercise.parts, res.answers)
       root.answersSet()
       root.settle(res.rating, res.explain)
     })

@@ -3,6 +3,7 @@ import QtQuick
 import QtQuick.Controls
 
 import "Exercise.js" as Exercise
+import "Format.js" as Format
 
 // One blank in a code card: an underlined field in the code's own font, as
 // wide as what is typed in it. Execute Program's and CodeRecall's way, the
@@ -18,6 +19,11 @@ import "Exercise.js" as Exercise
 // one further after a line that opens something, an `end` comes back out, and
 // Backspace takes an indent whole. So Tab is for indenting there, and Ctrl+Tab
 // moves on, the first card asking for a body being one you can't tab through.
+//
+// Its colours are a second text over this one (`ink`), whose own letters are
+// transparent: the same letters in the same places, as highlighted html. Making
+// this one rich text was the alternative, and setting its html at each key loses
+// the cursor and the undo history; a QSyntaxHighlighter needs C++.
 TextArea {
   id: root
 
@@ -80,9 +86,51 @@ TextArea {
   wrapMode: TextEdit.Wrap
   font.family: Theme.fontFamily
   font.pixelSize: Theme.bodySmallSize
-  color: Theme.ink
+  // An input method's unfinished letters are in this text alone, so it shows then.
+  readonly property bool composing: root.preeditText !== ""
+  color: root.composing ? Theme.ink : "transparent"
   selectByMouse: true
   selectionColor: Theme.selectedFill
+  selectedTextColor: root.color
+  // The built-in cursor takes the text's colour, which is none.
+  cursorDelegate: Rectangle {
+    id: caret
+    width: Theme.hairlineWidth
+    color: Theme.ink
+    visible: root.cursorVisible && !root.readOnly
+    // Solid while it moves, as the built-in one is.
+    onXChanged: if (blink.running) blink.restart()
+    onYChanged: if (blink.running) blink.restart()
+    SequentialAnimation {
+      id: blink
+      running: caret.visible && Application.styleHints.cursorFlashTime > 0
+      loops: Animation.Infinite
+      PropertyAction { target: caret; property: "opacity"; value: 1 }
+      PauseAnimation { duration: Application.styleHints.cursorFlashTime / 2 }
+      PropertyAction { target: caret; property: "opacity"; value: 0 }
+      PauseAnimation { duration: Application.styleHints.cursorFlashTime / 2 }
+    }
+  }
+  TextEdit {
+    id: ink
+    objectName: "codeInk:" + root.blank
+    readonly property var last: root.session.code.inked[root.blank]
+    x: root.leftPadding
+    y: root.topPadding
+    width: root.width - root.leftPadding - root.rightPadding
+    visible: !root.composing
+    enabled: false   // the mouse and the keyboard are the field's
+    readOnly: true
+    activeFocusOnPress: false
+    textFormat: TextEdit.RichText
+    wrapMode: root.wrapMode
+    font: root.font
+    color: Theme.ink
+    // Rich text drops a newline right after <pre> and one right before </pre>: one
+    // each to drop, or they would be the answer's.
+    text: Theme.richTextStyle + "<pre style=\"white-space:pre-wrap\">\n"
+      + (ink.last ? Exercise.recolour(ink.last.html, ink.last.text, root.text) : Format.escapeHtml(root.text)) + "\n</pre>"
+  }
   background: Rectangle {
     color: root.activeFocus ? Theme.hoverFill : Theme.fill
     Rectangle {

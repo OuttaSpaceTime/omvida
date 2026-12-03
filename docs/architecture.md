@@ -128,6 +128,9 @@ the state, on its existing phases (answering, then revealed, then submitting), s
 the log needed nothing new. On Anki it is an ordinary card, rated by hand; the study repo's anki-sync
 carries the exercise in a hidden field. A page's card (`lang` html, its CSS included) is drawn by the deck server's
 Chromium: a result's `picture`, and `exerciseTarget` for the solution's, PNGs shown as they come and never compared.
+What is typed is coloured by the wiki service like the rest of the code, asked again at each change, and drawn over the
+field (`CodeBlank.qml`). A card may write a block's blank after its indentation; the app shows it as the block's, and takes
+it off what it sends (`Exercise.js`, `blockLead`).
 A live page inside the app was not an option (Quickshell crashes loading Qt WebEngine). agentic-spaced-repetition's CLAUDE.md has the rest.
 
 **Card notes** are the one thing the app writes about a card without changing it. Ctrl+N in

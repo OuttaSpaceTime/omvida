@@ -1,4 +1,5 @@
 .pragma library
+.import "Format.js" as Format
 
 // A code card's parts as lines to draw, and its results as words. Pure, so
 // tests/unit pins them. What a result means (pass, wrong, the rating it writes)
@@ -8,7 +9,9 @@
 //   { text, segment }      code; `segment` numbers it among all the code, for
 //                          its highlighted html (segments() gives the list)
 //   { blank, multiline }   a blank
-// A multi-line blank takes a line of its own, being a block to write in.
+// A multi-line blank takes a line of its own, being a block to write in. The
+// indentation a card has before one (`  {{c1::body`) is the block's first line's:
+// the block shows it (shownAnswers), and it is no piece of code here.
 function lines(parts) {
   var out = [[]]
   var segment = 0
@@ -20,7 +23,8 @@ function lines(parts) {
       if (part.multiline) out.push([])
       continue
     }
-    let pieces = part.text.split("\n")
+    let lead = i + 1 < parts.length ? blockLead(parts, i + 1) : ""
+    let pieces = part.text.slice(0, part.text.length - lead.length).split("\n")
     for (let j = 0; j < pieces.length; j++) {
       if (j > 0) out.push([])
       if (pieces[j] !== "") out[out.length - 1].push({ text: pieces[j], segment: segment++ })
@@ -43,13 +47,113 @@ function segments(parts) {
   return all
 }
 
+// The same runs with the answers among them, in reading order, to be highlighted:
+// a blank in a page's `<style>` is only CSS there. `at` says which run each
+// blank's is. A prediction's answers are in no code, and are runs of their own.
+function answerRuns(parts, answers) {
+  var runs = []
+  var at = []
+  lines(parts).forEach(function(line) {
+    line.forEach(function(piece) {
+      if (piece.text === undefined) at[piece.blank] = runs.length
+      runs.push(piece.text !== undefined ? piece.text : answers[piece.blank] || "")
+    })
+  })
+  if (at.length > 0) return { segments: runs, at: at }
+  return { segments: answers, at: answers.map(function(_, i) { return i }) }
+}
+
+// ---- a block's first line ------------------------------------------------------
+// A card may write a block's blank after its indentation (`    {{c1::a\n    b}}`),
+// so the solution's first line comes without it and the others with theirs. The
+// block on screen is whole lines, so it goes on when an answer is shown and off
+// when one is sent: the server puts the answer after the indentation it has, and
+// twice of it is a syntax error in Python.
+
+// The indentation in the code before this part; "" unless it is a block's.
+function blockLead(parts, i) {
+  if (!parts[i].multiline || i === 0 || parts[i - 1].text === undefined) return ""
+  var before = parts[i - 1].text
+  var line = lastLine(before)
+  // With no newline in it, it starts a line only when nothing comes before it.
+  return /^[ \t]*$/.test(line) && (i === 1 || before.indexOf("\n") !== -1) ? line : ""
+}
+
+function mapBlocks(parts, answers, change) {
+  var out = answers.slice()
+  parts.forEach(function(part, i) {
+    if (part.multiline) out[part.blank] = change(out[part.blank] || "", blockLead(parts, i))
+  })
+  return out
+}
+
+function shownAnswers(parts, answers) {
+  return mapBlocks(parts, answers, function(answer, lead) { return lead + answer })
+}
+
+// A block moved further out than the card has it goes back in whole, as its first
+// line can't help doing: that line alone would be a Python error in a right answer,
+// or a pass for a block that looks wrong. A blank first line says nothing of where
+// the rest belongs.
+function sentAnswers(parts, answers) {
+  return mapBlocks(parts, answers, function(answer, lead) {
+    var n = 0
+    while (n < lead.length && answer[n] === lead[n]) n++
+    var rest = answer.slice(n)
+    if (n === lead.length || rest.split("\n")[0].trim() === "") return rest
+    return rest.replace(/\n(?=[^\n]*\S)/g, function() { return "\n" + lead.slice(n) })
+  })
+}
+
+// ---- colour while typing -------------------------------------------------------
+// The highlighter answers a moment after each key. Plain until then, the code
+// would flicker at every letter, so the last answer is carried over: what is the
+// same at both ends keeps its colours, and what is new takes the colour of the
+// letter before it, being mostly the next letter of the same word.
+
+// Highlighted html as one { cls, html } per character.
+function cells(html) {
+  var out = []
+  var cls = ""
+  var token = /<span class="([^"]*)">|<\/span>|(&#?\w+;|[^<&])/g
+  for (let m = token.exec(html); m !== null; m = token.exec(html)) {
+    if (m[2] !== undefined) out.push({ cls: cls, html: m[2] })
+    else cls = m[1] || ""
+  }
+  return out
+}
+
+function recolour(html, was, now) {
+  var old = cells(html)
+  if (old.length !== was.length) return Format.escapeHtml(now)
+  var start = 0
+  var most = Math.min(was.length, now.length)
+  while (start < most && was[start] === now[start]) start++
+  var end = 0
+  while (end < most - start && was[was.length - 1 - end] === now[now.length - 1 - end]) end++
+  var cls = start > 0 ? old[start - 1].cls : ""
+  var fresh = now.slice(start, now.length - end).split("").map(function(c) { return { cls: cls, html: Format.escapeHtml(c) } })
+  var out = ""
+  var open = ""
+  old.slice(0, start).concat(fresh, old.slice(old.length - end)).forEach(function(cell) {
+    if (cell.cls !== open) {
+      if (open !== "") out += "</span>"
+      if (cell.cls !== "") out += "<span class=\"" + cell.cls + "\">"
+      open = cell.cls
+    }
+    out += cell.html
+  })
+  return out + (open !== "" ? "</span>" : "")
+}
+
 // ---- indenting a block ---------------------------------------------------------
 // Two spaces, as the cards' Ruby is written. Pure text, no parser: it reads one
 // line at a time, enough to be right on the bodies a card asks for, and a line it
-// gets wrong costs a backspace. The deck server never reads the indentation.
+// gets wrong costs a backspace. Of the languages, only Python reads the indentation.
 var INDENT = "  "
 
-function leading(line) { return line.match(/^ */)[0] }
+// Tabs too, for a card written with them: Enter keeps what the line has.
+function leading(line) { return line.match(/^[ \t]*/)[0] }
 
 function lastLine(text) { return text.slice(text.lastIndexOf("\n") + 1) }
 
@@ -79,7 +183,7 @@ function startAnswers(parts, count) {
   var out = []
   for (let i = 0; i < count; i++) out.push("")
   parts.forEach(function(part, i) {
-    if (part.multiline) out[part.blank] = bodyIndent(i > 0 && parts[i - 1].text ? parts[i - 1].text : "")
+    if (part.multiline) out[part.blank] = blockLead(parts, i) || bodyIndent(i > 0 && parts[i - 1].text ? parts[i - 1].text : "")
   })
   return out
 }
@@ -114,10 +218,10 @@ function tabSpaces(before) {
   return INDENT.slice(lastLine(before).length % INDENT.length)
 }
 
-// How many spaces Shift+Tab takes off the start of the line.
+// How many spaces (or one tab) Shift+Tab takes off the start of the line.
 function outdentCount(before, after) {
   var line = lastLine(before) + after.split("\n")[0]
-  return Math.min(leading(line).length, INDENT.length)
+  return line[0] === "\t" ? 1 : Math.min(leading(line).length, INDENT.length)
 }
 
 function matched(result) {

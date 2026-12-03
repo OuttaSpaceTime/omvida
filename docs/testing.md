@@ -55,7 +55,7 @@ and stops.
 - `tests/unit`: `StudyKeys.js` (every binding in every phase, US and German Shift+digit),
   `Format.js`, `CardHtml.js` (a card's prose and `<pre>` blocks), `Cards.js`, `Graph.js`, `Launch.js` (the prompts and the Ask tool allowlist),
   `NoteEdit.js` (the note editor's list and bold/italic keys),
-  `Session.js`, `StudyPages.js`, `Exercise.js` (a code card's lines, indenting, its results in words), `StatusBits.js` (the status line's shared hints and pressure alert), the
+  `Session.js`, `StudyPages.js`, `Exercise.js` (a code card's lines, indenting, the colours of what is typed, its results in words), `StatusBits.js` (the status line's shared hints and pressure alert), the
   bar's `Model.js`, and `Navigator.qml` (back and forward, links, the order of its signals),
   a QML type that uses no singleton, so `import "../.."` loads it without a window.
 - `tests/app`: `OmvidaTest.qml` is Omvision's harness adapted: the app loads the test file
@@ -96,7 +96,7 @@ and stops.
 | `checkSlot`, `checkReport:<i>`, `checkHeadline:<i>`, `checkFront:<i>`, `checkText:<i>`, `checkAsked:<i>`, `checkExtra:<i>`, `checkCard:<i>:<j>`, `checkDismiss:<i>` | Ctrl+Q's results, over the screen above the status line; `checkDismiss` is the ✕ |
 | `studyCard` (its `opacity` fades between rated cards), `answerField`, `cardFront`, `cardRecap`, `cardBack`, `suggestionBox`, `suggestionLine` (`verdict`, `reason`) | the study card |
 | `rate:<1-4>` (`suggested`, `marked` (picked or taken), `chosen`; its `interval` label), `startSessionButton`, `studyAgainButton` | the study controls |
-| `codeCard` (`shaking`, `flashing`: the last check's animation), `codeBrief`, `codeListing`, `codeBlank:<i>`, `codeVerdict`, `codePicture`, `codeTarget` (a page's), `codeCase:<i>`, `codeActual:<i>`, `codeExpected:<i>`, `codeError`, `codeOutput`, `codeExplain`, `codeResults` | a code card |
+| `codeCard` (`shaking`, `flashing`: the last check's animation), `codeBrief`, `codeListing`, `codeBlank:<i>`, `codeInk:<i>` (the coloured text over it), `codeVerdict`, `codePicture`, `codeTarget` (a page's), `codeCase:<i>`, `codeActual:<i>`, `codeExpected:<i>`, `codeError`, `codeOutput`, `codeExplain`, `codeResults` | a code card |
 | `leechRewrite`, `leechSplit`, `leechDrop`, `leechDropConfirm`, `leechKeep`, `leechContinue` | a leech |
 | `summary`, `summaryLine`, `summaryEmpty` (nothing reviewed: caught up, the daily limit, or the rest day's share already studied), `related:<path>` | the session summary |
 | `aheadPanel`, `aheadHeadline`, `aheadLine`, `aheadDays`, `studyAheadButton` | a rest day's offer on Study (`study.restDay`, `study.aheadPlan`) |

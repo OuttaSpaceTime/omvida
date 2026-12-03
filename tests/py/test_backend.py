@@ -1,6 +1,8 @@
 """The wiki service against tests/fixtures/study: index, links, rendering, ranking, logs."""
 
+import html
 import json
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -273,6 +275,14 @@ def test_highlight_reads_a_page_whole_so_its_css_is_css(svc):
     assert '<span class="kw">display</span>' in out[1]
     assert out[3].endswith('<span class="cm">/* one</span>') and out[4] == '<span class="cm">  two */</span>'
     assert out[6].count("\n") == 1 and "hi" in out[6]
+
+
+def test_highlight_keeps_the_text_exactly(svc):
+    # A code card's blank draws it over what is typed, letter on letter.
+    for lang in ("ruby", "python", "javascript", "typescript", "postgres", "html"):
+        for code in ("", "  ", "\n\n  a = 1", "a\n  ", "a\n\n", "'x' < \"y\" &"):
+            out = svc.highlight({"segments": [code], "lang": lang})[0]
+            assert html.unescape(re.sub(r"</?span[^>]*>", "", out)) == code, (lang, code)
 
 
 def test_highlight_of_an_unknown_language_is_only_escaped(svc):

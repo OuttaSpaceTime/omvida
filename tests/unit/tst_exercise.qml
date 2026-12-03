@@ -30,6 +30,63 @@ TestCase {
     compare(E.segments([{ text: "x = " }, { blank: 0, multiline: false }, { text: " + 1\ny" }]), ["x = ", " + 1", "y"])
   }
 
+  // The card: `  def f\n    {{c1::a\n    b}}\n  end`.
+  readonly property var indented: [{ text: "def f\n    " }, { blank: 0, multiline: true }, { text: "\nend" }]
+
+  function test_the_indentation_before_a_block_is_the_blocks() {
+    compare(E.lines(indented), [
+      [{ text: "def f", segment: 0 }],
+      [{ blank: 0, multiline: true }],
+      [{ text: "end", segment: 1 }]
+    ], "no line of spaces above it")
+    compare(E.startAnswers(indented, 1), ["    "])
+    compare(E.shownAnswers(indented, ["a\n    b"]), ["    a\n    b"])
+    compare(E.sentAnswers(indented, ["    a\n    b"]), ["a\n    b"], "the server has it already")
+    compare(E.sentAnswers(indented, ["  a"]), ["a"])
+    compare(E.sentAnswers(indented, ["      a"]), ["  a"], "only the card's own comes off")
+  }
+
+  function test_a_block_moved_out_keeps_its_shape() {
+    compare(E.sentAnswers(indented, ["  a\n\n  b\n"]), ["a\n\n    b\n"], "moved back in whole, empty lines left empty")
+    compare(E.sentAnswers(indented, ["  a\n    b"]), ["a\n      b"], "wrong on screen, wrong when run")
+    compare(E.sentAnswers(indented, ["\n    a\n    b"]), ["\n    a\n    b"], "an empty first line moves nothing")
+  }
+
+  function test_a_card_indented_with_tabs_goes_on_with_them() {
+    var parts = [{ text: "def f():\n\t" }, { blank: 0, multiline: true }]
+    compare(E.startAnswers(parts, 1), ["\t"])
+    compare(E.enterEdit("\ta = 1").insert, "\n\t")
+    compare(E.outdentCount("\t\ta", ""), 1)
+  }
+
+  function test_a_block_with_its_indentation_inside_is_left_alone() {
+    var parts = [{ text: "def f\n" }, { blank: 0, multiline: true }, { text: "end" }]
+    compare(E.shownAnswers(parts, ["  a\n"]), ["  a\n"])
+    compare(E.sentAnswers(parts, ["  a\n"]), ["  a\n"])
+  }
+
+  function test_code_or_a_blank_before_a_block_on_its_line_is_no_indentation() {
+    compare(E.blockLead([{ text: "x = " }, { blank: 0, multiline: true }], 1), "")
+    compare(E.blockLead([{ blank: 0, multiline: false }, { text: " " }, { blank: 1, multiline: true }], 2), "")
+    compare(E.blockLead([{ text: "a\n  " }, { blank: 0, multiline: false }], 1), "", "an inline blank's stays code")
+  }
+
+  function test_the_answers_are_runs_among_the_code() {
+    compare(E.answerRuns([{ text: "x = " }, { blank: 0, multiline: false }, { text: " + 1\ny" }], ["2"]),
+            { segments: ["x = ", "2", " + 1", "y"], at: [1] })
+    compare(E.answerRuns([{ text: "x" }], ["1", "2"]), { segments: ["1", "2"], at: [0, 1] }, "a prediction's alone")
+  }
+
+  function test_colours_carry_over_to_what_is_typed() {
+    var html = "<span class=\"kw\">def</span> f &lt;"
+    compare(E.recolour(html, "def f <", "def f <"), html)
+    compare(E.recolour(html, "def f <", "def foo <"), "<span class=\"kw\">def</span> foo &lt;")
+    compare(E.recolour("<span class=\"str\">&#x27;a&#x27;</span>", "'a'", "'a&'"), "<span class=\"str\">&#x27;a&amp;&#x27;</span>")
+    compare(E.recolour(html, "def f <", ""), "")
+    compare(E.recolour("", "", "a<"), "a&lt;")
+    compare(E.recolour("ab", "abc", "a<"), "a&lt;", "html of another text: plain")
+  }
+
   function test_verdict_says_the_result() {
     compare(E.verdict(null), "")
     compare(E.verdict({ status: "pass", cases: [{ pass: true }] }), "matches")

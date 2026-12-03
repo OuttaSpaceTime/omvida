@@ -83,7 +83,7 @@ the mode, the place and the keys. The card sits in the reading column, centred v
 while it fits.
 
 - A code card (`CodeCard.qml`) is its own layout, status mode CODE. What to solve, large; the code
-  on its fill, highlighted, each blank an underlined field in place (Tab between them; a multi-line
+  on its fill, highlighted, what is typed and the solution too, each blank an underlined field in place (Tab between them; a multi-line
   one is a block, which indents as an editor does, two spaces at a time: it starts at the body's indentation, Enter keeps
   the line's and goes one further after an opener, an `end` comes back out, Backspace takes an indent whole,
   Tab and Shift+Tab indent and outdent, Ctrl+Tab is the next blank); for a prediction, under each expression a `›` and a field. Under it the verdict

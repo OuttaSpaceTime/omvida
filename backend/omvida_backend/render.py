@@ -104,9 +104,12 @@ def first_known_lang(candidates: list[str]) -> str:
 
 
 def highlight(code: str, lang: str) -> str:
-    """Code as escaped text with `<span class=..>` per token, newlines kept."""
+    """Code as escaped text with `<span class=..>` per token, its text kept exactly:
+    a code card's blank draws this over what is being typed, letter on letter, so
+    Pygments may not drop the blank lines around it (stripnl) or leave the newline
+    it adds for its lexers."""
     try:
-        lexer = get_lexer_by_name(lang.lower()) if lang else None
+        lexer = get_lexer_by_name(lang.lower(), stripnl=False) if lang else None
     except ClassNotFound:
         lexer = None
     if lexer is None:
@@ -118,7 +121,8 @@ def highlight(code: str, lang: str) -> str:
         # A span per line, so that highlight_page can cut between them.
         out.append("\n".join(f'<span class="{cls}">{line}</span>' if cls and line.strip() else line
                              for line in text.split("\n")))
-    return "".join(out)
+    html = "".join(out)
+    return html if code.endswith("\n") else html.removesuffix("\n")
 
 
 def highlight_page(segments: list[str]) -> list[str]:
