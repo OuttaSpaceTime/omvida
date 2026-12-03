@@ -589,4 +589,19 @@ OmvidaTest {
     compare(item("codeBlank:0").text, "  m = [x * 2 for x in l]\n  return m")
     pass()
   }
+
+  // Enter checked nothing and made no newline: the attempt had forgotten the block.
+  function test_a_block_card_updated_in_its_words_still_takes_newlines() {
+    onCard("compose")
+    var ex = JSON.parse(sql("SELECT exercise FROM Card WHERE id = '" + study.card.id + "'")[0][0])
+    ex.brief = "Twice a number."
+    rewrite(study.card.id, JSON.stringify(ex))
+    tryCompare(item("codeBrief"), "html", "Twice a number.", 15000)
+    tryVerify(function() { return item("codeBlank:0").activeFocus }, 3000)
+    verify(study.code.blockFocused)
+    type("a")
+    key(Qt.Key_Return)
+    type("b")
+    compare(item("codeBlank:0").text, "  a\n  b")
+  }
 }

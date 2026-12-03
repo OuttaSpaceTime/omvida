@@ -165,7 +165,12 @@ TextArea {
   Component.onDestruction: root.card.unregister(root)
   Connections {
     target: root.session.code
-    function onAnswersSet() { root.setAnswer(root.session.code.answers[root.blank] || "") }
+    function onAnswersSet() {
+      root.setAnswer(root.session.code.answers[root.blank] || "")
+      // A card updated in its words alone keeps its blanks, and the focus with
+      // them: no focus change says again what the attempt's reset forgot.
+      if (root.activeFocus) root.session.code.blockFocused = root.multiline
+    }
   }
 
   onTextChanged: root.session.code.setAnswer(root.blank, root.text)
