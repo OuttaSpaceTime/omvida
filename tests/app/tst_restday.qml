@@ -3,8 +3,9 @@ import QtQuick
 // A rest day (Easy Days at Minimum, today's weekday set so in the fixture
 // deck's Config, as anki-sync would mirror it): Study opens on nothing, Enter
 // starts nothing, and A studies ahead, today's share of the week (the deck
-// server's study-ahead.ts). The fixture's 3 due reviews and 1 new card make a
-// week of 4, so the share is a seventh: 1 review, already due.
+// server's study-ahead.ts). The share is a study day's worth, Anki's daily
+// review limit, set to 1 here: of the fixture's week of 3 due reviews and 1 new
+// card, 1 review, already due.
 OmvidaTest {
   name: "restday"
 
@@ -14,10 +15,15 @@ OmvidaTest {
     sqlWrite("INSERT INTO Config (id, easyDays) VALUES ('default', '" + json + "') ON CONFLICT(id) DO UPDATE SET easyDays = excluded.easyDays")
   }
 
+  // Anki's default limit again, so a study day's plain session after the share
+  // is not held to 1 review a day.
+  function cleanup() { sqlWrite("UPDATE Config SET reviewsPerDay = 200") }
+
   function restToday() {
     var days = [1, 1, 1, 1, 1, 1, 1]
     days[(new Date().getDay() + 6) % 7] = 0   // Anki's list is Monday first
     setEasyDays(days)
+    sqlWrite("UPDATE Config SET reviewsPerDay = 1")
     app.store.refreshDeck()
     tryVerify(function() { return study.restDay }, timeout, "the overview says rest day")
   }
@@ -84,6 +90,7 @@ OmvidaTest {
     compare(study.running, false, "still a rest day: nothing started")
 
     setEasyDays([1, 1, 1, 1, 1, 1, 1])
+    cleanup()   // test c's review today used up a limit of 1
     app.store.overviewDay = "2000-01-01"   // the overview still says rest day
     app.startStudy()
     tryCompare(study, "phase", "answering", 15000)

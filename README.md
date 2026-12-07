@@ -55,8 +55,9 @@ whose card you rate also stacks up in the wiki panel's "From study" list, across
 restarts, until you clear it.
 
 **Rest days** are the weekdays Anki's Easy Days set to Minimum. Study is off on them: Enter starts
-nothing. If you have time, **A** studies ahead: a seventh of what is left of the week, its reviews
-(lowest retrievability first) and new cards in the week's own mix. The new cards are borrowed from
+nothing. If you have time, **A** studies ahead: a study day's worth (Anki's daily review limit, the
+same workload as any other day) of what is left of the week, its reviews (lowest retrievability
+first) and new cards in the week's own mix. The new cards are borrowed from
 the study days after, never added, and the share is fixed for the day, so a rest day can't turn
 into a run of new cards. The deck server (agentic-spaced-repetition's `study-ahead.ts`) decides all of it.
 
