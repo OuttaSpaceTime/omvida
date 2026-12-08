@@ -14,6 +14,10 @@ answer has "wrong" in it, 4 for "perfect", else 3; fails with a 400 for
 (default 0.3), 2 for an answer with "slowly". A grade the client aborts while
 it waits (the deck server ending a superseded grade) goes to
 grade-aborts.jsonl as [prompt].
+
+A code card's hint (a prompt with <developer_answers>, exercise-hints.ts) goes
+to hints.jsonl as [prompt] and answers "Fixture hint N.", N counting the earlier
+hints the prompt lists, after the same delay.
 """
 import json
 import os
@@ -62,6 +66,8 @@ class Handler(BaseHTTPRequestHandler):
         if not self.path.startswith("/v1/messages"):
             return self.reply(404, {"type": "error", "error": {"type": "not_found_error", "message": self.path}})
         prompt = body["messages"][0]["content"]
+        if "<developer_answers>" in prompt:
+            return self.hint(body, prompt)
         record("grades.jsonl", prompt)
         answer = prompt.split("<developer_answer>\n", 1)[1].rsplit("\n</developer_answer>", 1)[0]
         delay = 2 if "slowly" in answer else float(os.environ.get("FAKE_GRADE_DELAY", "0.3"))
@@ -80,6 +86,21 @@ class Handler(BaseHTTPRequestHandler):
             "content": [{"type": "text", "text": json.dumps(verdict)}],
             "stop_reason": "end_turn", "stop_sequence": None,
             "usage": {"input_tokens": 900, "output_tokens": 60},
+        })
+
+
+    def hint(self, body, prompt):
+        record("hints.jsonl", prompt)
+        if self.closed_while_waiting(float(os.environ.get("FAKE_GRADE_DELAY", "0.3"))):
+            return
+        earlier = 0
+        if "<earlier_hints>" in prompt:
+            earlier = len(prompt.split("<earlier_hints>\n", 1)[1].split("\n</earlier_hints>", 1)[0].split("\n"))
+        self.reply(200, {
+            "id": "msg_fixture", "type": "message", "role": "assistant", "model": body.get("model"),
+            "content": [{"type": "text", "text": json.dumps({"hint": f"Fixture hint {earlier + 1}."})}],
+            "stop_reason": "end_turn", "stop_sequence": None,
+            "usage": {"input_tokens": 900, "output_tokens": 30},
         })
 
 

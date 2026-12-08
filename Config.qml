@@ -33,6 +33,9 @@ QtObject {
   // tried first. Execute Program waits for several; one here, as a card comes
   // around again anyway, and no answer at all counts as a try.
   readonly property int codeGiveUpAfter: 1
+  // The same for a hint (CodeAttempt.hint): the developer chose to try first
+  // here too (2026-12-07), so a hint can't stand in for recalling it.
+  readonly property int codeHintAfter: 1
 
   // ---- deadlines ------------------------------------------------------------------------
   // The Anki sync must never hold a session hostage (AnkiSync.qml).

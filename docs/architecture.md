@@ -123,7 +123,11 @@ animation, never at a pause in the typing: the developer asked for that, some ru
 check said, since it was about the old code. A pass writes Good, however many tries it took, and giving up writes Again,
 each when Shift+Enter moves on from the result (or Esc ends the session on it): wrong tries cost
 nothing, and no rating is asked for. That replaced the "suggest, you confirm" this began with, because
-Execute Program asks for no grade either. It moved on by itself at first; the developer wants to read the result. A slip can still be fixed: Ctrl+Z brings the card back, with the keycaps. `StudySession` holds
+Execute Program asks for no grade either. It moved on by itself at first; the developer wants to read the result. A slip can still be fixed: Ctrl+Z brings the card back, with the keycaps. A hint (Ctrl+H, once a check has failed, as giving up) is
+the deck server's too: `hintExercise` runs the code as typed and asks Claude (Haiku, through grading's API call) for one nudge that
+never gives the solution, with the hints before it so each goes further (agentic-spaced-repetition's `exercise-hints.ts`). The
+developer chose this on 2026-12-07 over hints written on the card (none on any existing card) and showing the solution piece by
+piece (it teaches spelling). A pass after a hint rates Hard: the app says `hinted` with each check and the server decides. `StudySession` holds
 the state, on its existing phases (answering, then revealed, then submitting), so undo, catching up and
 the log needed nothing new. On Anki it is an ordinary card, rated by hand; the study repo's anki-sync
 carries the exercise in a hidden field. A page's card (`lang` html, its CSS included) is drawn by the deck server's

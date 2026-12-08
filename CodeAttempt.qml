@@ -11,6 +11,13 @@ import "Exercise.js" as Exercise
 // over; what that does to the phases (a second Shift+Enter writes the rating) is
 // the session's, so undo, catching up and the log need nothing of code cards.
 //
+// A hint (Ctrl+H, once a check has failed, as giving up) is a nudge the deck
+// server asks Claude for (agentic-spaced-repetition's exercise-hints.ts): it sees
+// the code as typed and the hints before, so each goes a step further. Hints stay
+// up while typing, unlike a check's result, as they are about the card and not
+// the code of a moment ago. With one shown, a pass rates Hard: the server's rule,
+// told by `hinted` on each check, since it keeps nothing per card between calls.
+//
 // It needs no reveal and no grade. It runs only on a check, never while typing:
 // the developer asked for that, and some runs are slow (Postgres,
 // a page in Chromium) or would answer the card (a prediction). A pass waits for one more
@@ -36,11 +43,15 @@ QtObject {
   property string explain: ""
   property string target: ""      // what the solution draws (a page's card), a PNG in base64
   property int checks: 0          // failed checks on this card
+  property var hints: []          // the hints shown on this card, oldest first
+  property bool hinting: false    // one is on its way
   property bool gaveUp: false
   property int rating: 0          // what a pass or a give-up rates, once moved on from
   property bool blockFocused: false // a multi-line blank has the keyboard
   property int seq: 0
+  property int hintSeq: 0         // as `seq`, for hints: typing must not drop one
   readonly property bool canGiveUp: active && answering && checks >= Config.codeGiveUpAfter
+  readonly property bool canHint: active && answering && !hinting && checks >= Config.codeHintAfter
   // Whatever was typed, for what doesn't care which blank.
   readonly property string typed: answers.join("\n")
 
@@ -58,6 +69,9 @@ QtObject {
     root.explain = ""
     root.target = ""
     root.checks = 0
+    root.hintSeq++
+    root.hints = []
+    root.hinting = false
     root.gaveUp = false
     root.rating = 0
     root.blockFocused = false
@@ -98,7 +112,7 @@ QtObject {
 
   // What the undo of a rating needs to bring this card back as it was.
   function snapshot() {
-    return { answers: root.answers, result: root.result, explain: root.explain, gaveUp: root.gaveUp }
+    return { answers: root.answers, result: root.result, explain: root.explain, gaveUp: root.gaveUp, hints: root.hints }
   }
 
   function restore(saved) {
@@ -106,6 +120,7 @@ QtObject {
     root.explain = saved.explain
     root.answers = saved.answers
     root.gaveUp = saved.gaveUp
+    root.hints = saved.hints || []
     root.answersSet()
   }
 
@@ -142,11 +157,28 @@ QtObject {
   // being offered the way out.
   function check() {
     if (!root.answering || !root.active) return
-    request("runExercise", { answers: Exercise.sentAnswers(root.card.exercise.parts, root.answers) }, function(res) {
+    request("runExercise", { answers: Exercise.sentAnswers(root.card.exercise.parts, root.answers), hinted: root.hints.length > 0 }, function(res) {
       root.result = res
       if (res.status !== "pass") root.checks++
       root.checked(res.status)
       if (res.rating !== null) root.settle(res.rating, res.explain || "")
+    })
+  }
+
+  // One more hint, on the code as it stands. Its own sequence, not `seq`: typing
+  // while it comes is what a hint is for, and a check meanwhile is no reason to
+  // drop it either. A new card (reset) or the card no longer answered drops it.
+  function hint() {
+    if (!root.canHint) return
+    var mine = ++root.hintSeq
+    var id = root.card.id
+    root.hinting = true
+    deck.call("hintExercise", { cardId: id, answers: Exercise.sentAnswers(root.card.exercise.parts, root.answers), previous: root.hints }, function(err, res) {
+      if (mine !== root.hintSeq || !root.card || root.card.id !== id) return
+      root.hinting = false
+      if (!root.answering) return
+      if (err) { root.toastRequested(err); return }
+      root.hints = root.hints.concat([res.hint])
     })
   }
 

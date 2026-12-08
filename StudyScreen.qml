@@ -149,9 +149,11 @@ Item {
                            { keys: "tab", label: "indent" },
                            { keys: "shift+tab", label: "outdent" })
       if (several) rows.push({ keys: block ? "ctrl+tab" : "tab", label: "next blank" })
+      let hint = { keys: "ctrl+H", label: s.code.hints.length > 0 ? "another hint" : "hint" }
+      if (s.code.canHint) hint.run = function() { s.code.hint() }
       let giveUp = { keys: "ctrl+G", label: "give up" }
       if (s.code.canGiveUp) giveUp.run = function() { s.code.giveUp() }
-      rows.push(giveUp)
+      rows.push(hint, giveUp)
       // With code typed, Ctrl+Z is the box's (StudyKeys.js), and worth saying so.
       let typing = s.hasTyped ? [{ keys: "ctrl+Z", label: "undo typing" }] : []
       return rows.concat(cardKeys, history, typing)

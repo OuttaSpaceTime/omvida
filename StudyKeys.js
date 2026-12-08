@@ -73,6 +73,11 @@
 //                 Ctrl+Tab is the next blank (CodeBlank.qml, which handles these).
 //   Ctrl+G        give up, once a check has failed: the solution, and rated
 //                 Again when moved on from. Elsewhere it does nothing.
+//   Ctrl+H        a hint, once a check has failed, as giving up: a nudge from
+//                 Claude, through the deck server, a step further each press. A
+//                 pass after one rates Hard (the deck server's rule). Execute
+//                 Program has none; the developer asked for it (2026-12-07).
+//                 Before a failed check, or with one on its way, it does nothing.
 //   Shift+digit is no rating here. There is no rating to give, and it is how
 //   `!`, `"` and `$` get typed, which code wants.
 // Once it has passed or been given up on, the result stays up, and Shift+Enter,
@@ -98,7 +103,7 @@ var KEY = {
   Return: 0x01000004, Enter: 0x01000005, Escape: 0x01000000, Delete: 0x01000007,
   K1: 0x31, K2: 0x32, K3: 0x33, K4: 0x34,
   Exclam: 0x21, At: 0x40, QuoteDbl: 0x22, NumberSign: 0x23, Section: 0xa7, Dollar: 0x24,
-  A: 0x41, D: 0x44, S: 0x53, N: 0x4e, Q: 0x51, Z: 0x5a, G: 0x47, Question: 0x3f, Slash: 0x2f
+  A: 0x41, D: 0x44, S: 0x53, N: 0x4e, Q: 0x51, Z: 0x5a, G: 0x47, H: 0x48, Question: 0x3f, Slash: 0x2f
 }
 var MOD = { Shift: 0x02000000, Control: 0x04000000, Alt: 0x08000000, Meta: 0x10000000 }
 
@@ -128,7 +133,7 @@ var HISTORY_PHASES = ["answering", "grading", "revealed", "submitting", "loading
 
 // state: { phase, suggested, answerEmpty, picked, code, restDay, aheadLeft }
 //   restDay: today is a rest day (above); aheadLeft: its share still holds a card
-//   code: on a code card, what its keys need: { enterChecks, canGiveUp, rating },
+//   code: on a code card, what its keys need: { enterChecks, canGiveUp, canHint, rating },
 //         enterChecks being whether the blank in hand is an inline one, and
 //         rating the one a pass or a give-up came with, waiting to be moved on from
 //   picked: the rating Shift+digit picked on this card, 1..4, else 0
@@ -146,7 +151,7 @@ var HISTORY_PHASES = ["answering", "grading", "revealed", "submitting", "loading
 //   discuss, skip, note, check, end, delete
 //   undo, redo     take back the last rating, or give back one taken back
 //   help           show the keys (Alt+?, in every phase)
-//   codeCheck, giveUp  a code card's try, and its way out
+//   codeCheck, giveUp, hint  a code card's try, its way out, and a nudge
 //   start          a new session (Enter with no card up: idle, done, error), or on
 //                  an error the one that failed
 //   ahead          study ahead (A on a rest day, idle or done)
@@ -183,6 +188,7 @@ function action(state, key, modifiers, scanCode) {
   if (ctrl && !alt && !shift && key === KEY.N) return { action: "note" }
   if (ctrl && !alt && !shift && key === KEY.Q) return { action: "check" }
   if (codeAnswering && ctrl && !alt && !shift && key === KEY.G) return state.code.canGiveUp ? { action: "giveUp" } : { action: "none" }
+  if (codeAnswering && ctrl && !alt && !shift && key === KEY.H) return state.code.canHint ? { action: "hint" } : { action: "none" }
   if (key === KEY.Escape && !ctrl && !alt && !shift && !(modifiers & MOD.Meta)) {
     if (phase === "answering" && !state.answerEmpty) return { action: "none" }
     return { action: "end" }

@@ -10,6 +10,8 @@ import "Format.js" as Format
 //   what to solve, large
 //   the code on its fill, the blanks in place; for a prediction, under each
 //     expression, a prompt to type what it evaluates to
+//   the hints asked for (Ctrl+H), oldest first, and once a check has failed a
+//     button for one more
 //   each case, expression over what it gives beside what it should
 //   the error, if there is one, and what the code printed
 //
@@ -232,6 +234,54 @@ Column {
           }
         }
       }
+    }
+  }
+
+  // ---- the hints ---------------------------------------------------------------------
+  // Above the results, which come and go with each check: the hints stay for
+  // the card, as what they nudge towards does. Under their caption, as a case's
+  // output is, in the card's secondary ink: help, not the verdict. Under them,
+  // once a check has failed, the button for Ctrl+H, which the developer asked
+  // for (2026-12-07) beside the key: it gives way to "asking Claude…" while a
+  // hint comes, in the same place, and returns as "another hint".
+  Column {
+    objectName: "codeHints"
+    visible: root.session.code.hints.length > 0 || root.session.code.hinting || root.session.code.canHint
+    width: parent.width
+    spacing: Theme.spaceXs
+    UiText {
+      visible: root.session.code.hints.length > 0 || root.session.code.hinting
+      text: root.session.code.hints.length > 1 ? "hints" : "hint"
+      font.pixelSize: Theme.captionSize
+      color: Theme.dim
+    }
+    Repeater {
+      model: root.session.code.hints
+      delegate: UiText {
+        required property string modelData
+        required property int index
+        objectName: "codeHint:" + index
+        width: parent.width
+        wrapMode: Text.Wrap
+        textFormat: Text.PlainText
+        font.pixelSize: Theme.bodySmallSize
+        color: Theme.secondaryInk
+        text: modelData
+      }
+    }
+    UiText {
+      objectName: "codeHinting"
+      visible: root.session.code.hinting
+      text: "asking Claude…"
+      font.pixelSize: Theme.bodySmallSize
+      color: Theme.dim
+    }
+    PlainButton {
+      objectName: "codeHintButton"
+      visible: root.session.code.canHint
+      icon: "brain"
+      label: root.session.code.hints.length > 0 ? "another hint" : "hint"
+      onActivated: root.session.code.hint()
     }
   }
 

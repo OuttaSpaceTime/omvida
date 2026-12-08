@@ -96,7 +96,11 @@ while it fits.
   typing clears the last check's result. Shift+Enter checks (Enter too in an inline blank): the results shake (400ms, 6px) on
   a wrong answer or an error, and flash green (450ms) on one, which stays up with the card's one-clause why until a second
   Shift+Enter moves on, rated Good (Esc there ends the session, the pass written). The words carry it without the motion. Ctrl+G gives up once a check has
-  failed: the solution in the blanks, the why, and the next Shift+Enter rates it Again.
+  failed: the solution in the blanks, the why, and the next Shift+Enter rates it Again. Ctrl+H asks for a hint once a
+  check has failed: a nudge from Claude, under a dim "hint" caption between the code and the results, in secondary ink,
+  "asking Claude…" while it comes; each press adds one that goes further, and they stay while you type. Under them a quiet
+  "hint" button (then "another hint") does the same, from the first failed check until the card is over. A pass after a
+  hint is rated Hard, and the key list's "next" says "rated hard".
 - Answering: the front large (20px), without its tags (they can give the answer away), then
   a borderless prompt: an accent `›` and the answer box ("answer, or leave
   empty").

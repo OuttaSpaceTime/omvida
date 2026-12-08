@@ -352,6 +352,90 @@ OmvidaTest {
     compare(reviews()[0], [cardId, 1], "rated Again")
   }
 
+  // ---- hints ---------------------------------------------------------------------
+  function hints() { return jsonLines(outDir + "/hints.jsonl") }
+
+  function test_a_hint_needs_a_try_and_each_goes_a_step_further() {
+    onCard("fill")
+    var before = hints().length
+    key(Qt.Key_H, Qt.ControlModifier)
+    wait(500)
+    compare(hints().length, before, "not before a check has failed")
+    compare(findNamed(target, "codeHints"), null)
+    compare(item("codeBlank:0").text, "", "and Ctrl+H typed nothing")
+    type("select")
+    key(Qt.Key_Return, Qt.ShiftModifier)
+    tryVerify(function() { return study.code.canHint }, 5000)
+    key(Qt.Key_H, Qt.ControlModifier)
+    tryCompare(item("codeHint:0"), "text", "Fixture hint 1.", 5000)
+    var prompt = hints()[before][0]
+    verify(prompt.indexOf("blank 1: select") !== -1, "the code as typed went with it")
+    verify(prompt.indexOf("<earlier_hints>") === -1)
+    type("x")
+    verify(item("codeHint:0").visible, "typing keeps the hint, as it isn't about the code of a moment ago")
+    key(Qt.Key_H, Qt.ControlModifier)
+    tryCompare(item("codeHint:1"), "text", "Fixture hint 2.", 5000)
+    verify(hints()[before + 1][0].indexOf("1. Fixture hint 1.") !== -1, "the hint before went with the next")
+    compare(study.phase, "answering")
+    compare(reviews().length, 0, "a hint writes nothing")
+  }
+
+  function test_a_pass_after_a_hint_rates_hard() {
+    onCard("fill")
+    var cardId = study.card.id
+    type("select")
+    key(Qt.Key_Return, Qt.ShiftModifier)
+    tryVerify(function() { return study.code.canHint }, 5000)
+    key(Qt.Key_H, Qt.ControlModifier)
+    tryVerify(function() { return study.code.hints.length === 1 }, 5000)
+    // The blank still holds "select": swap it for the answer.
+    for (let i = 0; i < 6; i++) key(Qt.Key_Backspace)
+    type("map")
+    key(Qt.Key_Return, Qt.ShiftModifier)
+    tryCompare(study, "phase", "revealed", 5000)
+    compare(study.code.rating, 2, "the deck server's rating for it")
+    key(Qt.Key_Question, Qt.AltModifier)
+    compare(item("keyHelp:next, rated hard").keys, "shift+enter", "the key list says what it writes")
+    key(Qt.Key_Escape)
+    tryVerify(function() { return findNamed(target, "keyHelp:check") === null && findNamed(target, "keyHelp:next, rated hard") === null }, 3000)
+    key(Qt.Key_Return, Qt.ShiftModifier)
+    tryVerify(function() { return reviews().length === 1 }, 5000)
+    compare(reviews()[0], [cardId, 2], "rated Hard")
+  }
+
+  function test_a_hint_button_comes_once_a_check_failed() {
+    onCard("fill")
+    compare(findNamed(target, "codeHintButton"), null, "not before a try")
+    type("select")
+    key(Qt.Key_Return, Qt.ShiftModifier)
+    tryCompare(item("codeHintButton"), "label", "hint", 5000)
+    click("codeHintButton")
+    tryCompare(item("codeHint:0"), "text", "Fixture hint 1.", 5000)
+    tryCompare(item("codeHintButton"), "label", "another hint", 3000)
+    click("codeHintButton")
+    tryCompare(item("codeHint:1"), "text", "Fixture hint 2.", 5000)
+    for (let i = 0; i < 6; i++) key(Qt.Key_Backspace)
+    type("map")
+    key(Qt.Key_Return, Qt.ShiftModifier)
+    tryCompare(study, "phase", "revealed", 5000)
+    compare(findNamed(target, "codeHintButton"), null, "gone once it passed")
+    verify(item("codeHint:1").visible, "the hints stay with the answer")
+  }
+
+  function test_the_key_list_offers_a_hint_once_a_check_failed() {
+    onCard("fill")
+    key(Qt.Key_Question, Qt.AltModifier)
+    compare(item("keyHelp:hint").keys, "ctrl+H")
+    key(Qt.Key_Escape)
+    tryVerify(function() { return findNamed(target, "keyHelp:hint") === null && item("codeBlank:0").activeFocus }, 3000)
+    type("select")
+    key(Qt.Key_Return, Qt.ShiftModifier)
+    tryVerify(function() { return study.code.canHint }, 5000)
+    key(Qt.Key_Question, Qt.AltModifier)
+    click("keyHelp:hint")
+    tryVerify(function() { return study.code.hints.length === 1 }, 5000)
+  }
+
   // ---- around it -----------------------------------------------------------------
   function test_undo_brings_a_passed_card_back_with_its_answer_and_the_keycaps() {
     onCard("fill")

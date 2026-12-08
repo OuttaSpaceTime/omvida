@@ -98,8 +98,8 @@ Rectangle {
       })
     }
     // A code card, in a session of only those (seed_deck.py --code), as
-    // code:<kind>:<what>. kind: predict, fill, compose or html (a page's). what: wrong, pass, error
-    // or giveup, or nothing to leave it untouched. Refused under -R.
+    // code:<kind>:<what>. kind: predict, fill, compose or html (a page's). what: wrong, pass, error,
+    // giveup, or hint (a wrong check, then a hint), or nothing to leave it untouched. Refused under -R.
     else if (a === "code") codeDeck.running = (Quickshell.env("OMVIDA_SANDBOX") || "") !== ""
     // A study card whose front holds a <pre> block (seed_deck.py --pre). Refused under -R.
     else if (a === "precode") preDeck.running = (Quickshell.env("OMVIDA_SANDBOX") || "") !== ""
@@ -204,9 +204,22 @@ Rectangle {
       study.code.giveUp()
       return
     }
-    study.code.answers = [driver.codeAnswersFor[driver.action.split(":")[1]][what]]
+    hintAfterCheck.enabled = what === "hint"
+    study.code.answers = [driver.codeAnswersFor[driver.action.split(":")[1]][what === "hint" ? "wrong" : what]]
     study.code.answersSet()
     study.code.check()
+  }
+
+  // code:<kind>:hint asks for one once the wrong check has answered.
+  Connections {
+    id: hintAfterCheck
+    enabled: false
+    target: driver.study ? driver.study.code : null
+    ignoreUnknownSignals: true
+    function onChecked() {
+      hintAfterCheck.enabled = false
+      driver.study.code.hint()
+    }
   }
 
   // Rating every card Good until the queue is empty: the summary.

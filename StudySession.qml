@@ -648,7 +648,7 @@ QtObject {
   // it was a study key, which the box then doesn't type.
   function handleKey(event) {
     var a = StudyKeys.action({ phase: root.phase, suggested: root.suggestion ? root.suggestion.rating : 0, answerEmpty: !root.hasTyped, picked: root.picked, restDay: root.restDay, aheadLeft: root.aheadLeft > 0,
-                              code: root.isCode ? { enterChecks: !root.code.blockFocused, canGiveUp: root.code.canGiveUp, rating: root.code.rating } : null },
+                              code: root.isCode ? { enterChecks: !root.code.blockFocused, canGiveUp: root.code.canGiveUp, canHint: root.code.canHint, rating: root.code.rating } : null },
                              event.key, event.modifiers, event.nativeScanCode)
     if (!a) return false
     switch (a.action) {
@@ -664,6 +664,7 @@ QtObject {
     case "check": root.checkCard(); break
     case "codeCheck": root.code.check(); break
     case "giveUp": root.code.giveUp(); break
+    case "hint": root.code.hint(); break
     case "delete": root.askDelete(); break
     case "undo": root.undo(); break
     case "redo": root.redo(); break

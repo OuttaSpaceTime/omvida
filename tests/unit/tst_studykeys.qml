@@ -177,7 +177,7 @@ TestCase {
 
   // ---- code cards ------------------------------------------------------------
   function codeState(extra) {
-    var code = Object.assign({ enterChecks: true, canGiveUp: false, rating: 0 }, extra || {})
+    var code = Object.assign({ enterChecks: true, canGiveUp: false, canHint: false, rating: 0 }, extra || {})
     return { phase: "answering", suggested: 0, answerEmpty: false, picked: 0, code: code }
   }
 
@@ -204,6 +204,14 @@ TestCase {
   function test_code_ctrl_g_gives_up_only_once_offered() {
     compare(K.action(codeState({ canGiveUp: true }), K.KEY.G, K.MOD.Control, 0), { action: "giveUp" })
     compare(K.action(codeState(), K.KEY.G, K.MOD.Control, 0), { action: "none" })
+  }
+
+  function test_code_ctrl_h_hints_only_once_offered() {
+    compare(K.action(codeState({ canHint: true }), K.KEY.H, K.MOD.Control, 0), { action: "hint" })
+    compare(K.action(codeState(), K.KEY.H, K.MOD.Control, 0), { action: "none" }, "swallowed, not typed")
+    compare(K.action(codeState({ canHint: true }), K.KEY.H, K.MOD.Shift, 0), null, "Shift+H types an H")
+    var other = st("answering")
+    compare(K.action(other, K.KEY.H, K.MOD.Control, 0), null, "no hint on an ordinary card")
   }
 
   // Passed or given up on: the rating it came with, on Shift+Enter and nothing else.
