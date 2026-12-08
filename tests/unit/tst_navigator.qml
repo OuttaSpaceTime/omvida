@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../.."
+import "../../app"
 
 // Navigator.qml: where the window is, back and forward, and what a link
 // means, with no window around it.

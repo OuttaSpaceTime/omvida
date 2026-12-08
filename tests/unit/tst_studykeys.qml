@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../../StudyKeys.js" as K
+import "../../study/StudyKeys.js" as K
 
 // Every study binding, phase by phase (StudyKeys.js has the why).
 TestCase {

@@ -13,7 +13,7 @@ and copies its practices; `~/Code/omvision/CLAUDE.md` has their history.
   fixture deck built from agentic-spaced-repetition's own schema, and fake `claude`, `kitty`, `qmd`,
   `omarchy-shell` and `omarchy-launch-webapp` first on PATH.
 - `bin/check` runs everything a change should pass: lint (against `.qmllint-baseline`), the
-  no-pixel-numbers rule, the no-scrim rule, an offscreen load, `omarchy plugin validate` on `bar/`, and `bin/test`.
+  no-pixel-numbers rule, the no-scrim rule, the import layers, an offscreen load, `omarchy plugin validate` on `bar/`, and `bin/test`.
   Run it before you stop.
 - `bin/test` has three layers: `py` (the wiki service, pytest), `unit` (the pure JS modules,
   qmltestrunner) and `app` (the real app driven from inside `qs`). `bin/test app study` runs
@@ -24,6 +24,17 @@ and copies its practices; `~/Code/omvision/CLAUDE.md` has their history.
   wiki service, with a unit or pytest case. Keep the objectNames in `docs/testing.md`.
 - The deck server is agentic-spaced-repetition's (`src/app/`); its tests are `npm test` there. Changing
   the protocol means changing both repos.
+
+## Where things are
+
+QML is in folders by feature (`home/ study/ study/code/ cards/ wiki/ graph/ search/ add/
+notes/`), around shared ones (`app/` the window and its parts, `core/` settings, transport,
+`Format.js`, `Launch.js`, `ui/` building blocks, `content/` card and page drawing,
+`overview/` the deck overview panels, `chrome/` the bars). `omvida.qml` stays at the root.
+Imports go `core ← ui ← content, overview ← features, chrome ← app`, as `import qs.<folder>`
+(a `.js` by relative path); `bin/check layers` stops an import going up below the features.
+A new file goes in its feature's folder, or the lowest shared one when several use it.
+`docs/architecture.md`, "Where things are", has the tree and the why.
 
 ## Rules
 

@@ -12,7 +12,7 @@ OmvidaTest {
 
   // A client of the echo backend, destroyed after the test.
   function client(extraArgs, timeoutMs) {
-    var c = Qt.createComponent("file://" + repo + "/JsonLineClient.qml")
+    var c = Qt.createComponent("file://" + repo + "/core/JsonLineClient.qml")
     verify(c.status === Component.Ready, c.errorString())
     var o = c.createObject(suite, { name: "echo", timeout: timeoutMs || 10000,
                                     command: ["python3", repo + "/tests/fixtures/echo-backend.py"].concat(extraArgs || []) })

@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../../StatusBits.js" as S
+import "../../chrome/StatusBits.js" as S
 
 // What the reading screens hand the window's status line: hints that run what
 // their keys run, and the pressure verdict as an alert.

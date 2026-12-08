@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../../NoteEdit.js" as E
+import "../../notes/NoteEdit.js" as E
 
 // The note dialog's markdown editing (NoteEdit.js has the why).
 TestCase {

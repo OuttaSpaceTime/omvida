@@ -154,7 +154,7 @@ OmvidaTest {
   // Quickshell's own scheme, as the app loads its files (from a file:// URL
   // the component would not see the Theme singleton).
   function test_a_long_card_scrolls_inside_a_narrow_stage() {
-    const c = Qt.createComponent("qs:@/qs/FlipThrough.qml")
+    const c = Qt.createComponent("qs:@/qs/cards/FlipThrough.qml")
     compare(c.status, Component.Ready, c.errorString())
     const words = []
     for (let i = 0; i < 60; i++) words.push("orthogonal")
@@ -176,7 +176,7 @@ OmvidaTest {
   // behind it, even once the card reaches its end.
   function test_the_wheel_over_a_scrolling_card_leaves_the_page() {
     const page = Qt.createQmlObject("import QtQuick; Flickable { width: 600; height: 400; contentHeight: 2000 }", target) as Flickable
-    const c = Qt.createComponent("qs:@/qs/FlipThrough.qml")
+    const c = Qt.createComponent("qs:@/qs/cards/FlipThrough.qml")
     const words = []
     for (let i = 0; i < 60; i++) words.push("orthogonal")
     const flip = c.createObject(page.contentItem, { stage: true, width: 520,

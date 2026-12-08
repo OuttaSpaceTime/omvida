@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../../Launch.js" as L
+import "../../core/Launch.js" as L
 
 TestCase {
   name: "Launch"

@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../../Format.js" as F
+import "../../core/Format.js" as F
 
 TestCase {
   name: "Format"

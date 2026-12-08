@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../../CardHtml.js" as C
+import "../../content/CardHtml.js" as C
 
 TestCase {
   name: "CardHtml"

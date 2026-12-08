@@ -57,7 +57,8 @@ and stops.
   `NoteEdit.js` (the note editor's list and bold/italic keys),
   `Session.js`, `StudyPages.js`, `Exercise.js` (a code card's lines, indenting, the colours of what is typed, its results in words), `StatusBits.js` (the status line's shared hints and pressure alert), the
   bar's `Model.js`, and `Navigator.qml` (back and forward, links, the order of its signals),
-  a QML type that uses no singleton, so `import "../.."` loads it without a window.
+  a QML type that uses no singleton and imports no `qs.*` module, so `import "../../app"` loads it
+  without a window (qmltestrunner does not know Quickshell's `qs` modules).
 - `tests/app`: `OmvidaTest.qml` is Omvision's harness adapted: the app loads the test file
   through `OMVIDA_TEST`, and tests click and type into the real screens against the real
   backends. Helpers: `click`, `item`, `type`, `key`, `sql` (read the deck), `sqlWrite`,

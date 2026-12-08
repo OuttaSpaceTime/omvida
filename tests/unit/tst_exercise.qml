@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../../Exercise.js" as E
+import "../../study/code/Exercise.js" as E
 
 TestCase {
   name: "Exercise"

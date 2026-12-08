@@ -1,4 +1,5 @@
 import Quickshell
+import qs.app
 
 // Omvida: the study wiki and its flashcards, as a Quickshell app beside
 // Omvision. Launched with bin/omvida (single instance; see there).

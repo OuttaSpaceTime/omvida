@@ -1,6 +1,6 @@
 import QtQuick
 import QtTest
-import "../../Graph.js" as G
+import "../../graph/Graph.js" as G
 
 TestCase {
   name: "Graph"

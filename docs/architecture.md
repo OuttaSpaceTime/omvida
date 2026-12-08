@@ -15,9 +15,51 @@ agentic-spaced-repetition backend/omvida_backend                       │
    prisma/master.db       ~/Code/study/wiki, logs/  ◄──────────────────┘
 ```
 
+## Where things are
+
+The repo root is one Quickshell config. Its QML is in folders by what a file is about; a
+file's suffix says what kind of thing it is (below).
+
+```
+omvida.qml   the ShellRoot only (bin/omvida runs `qs -p` on it, so it stays at the root)
+app/         the window and the parts it holds: App, Store, Navigator, ShotDriver
+core/        what any file may import: Theme, Config, Paths, JsonLineClient, Format.js, Launch.js
+ui/          building blocks that know nothing of the app: buttons, Chip, Glyph, UiText,
+             rows, GlideFlickable, Modal, ConfirmDialog, Toast
+content/     drawing card HTML and wiki blocks, for every screen: CardFace, CardHtml.js,
+             CodeBlock, CodeHighlight, PageView, RichBlock
+overview/    the deck overview (bar/Model.js) as panels: Progress, Load, Ahead, Retention
+chrome/      around every screen: TopBar, Sidebar, StatusLine, StatusBits.js
+home/ study/ (code/) cards/ wiki/ graph/ search/ add/ notes/
+             one per feature: its screen, its logic objects, its .js and its widgets
+backend/     the wiki service (Python)      bar/    the omarchy-shell plugin
+bin/         launchers, check, test, shot   tests/  py, unit, app, fixtures
+```
+
+- **Suffix = role.** `*Screen` is a navigation target and takes `required property App app`;
+  `*Dialog`, `*Panel`, `*Palette`, `*Menu` are drawn over or beside one; `*Session`, `*Attempt`,
+  `Store`, `Navigator`, `FromStudy`, `CardCheck`, `AnkiSync` are logic objects (no `app`); a
+  `.js` file is pure and has a `tests/unit/tst_<name>.qml`.
+- **Imports go one way:** `core ← ui ← content, overview ← features, chrome ← app`. A folder is
+  a Quickshell module (`import qs.core`, `import qs.study.code`); a `.js` file is imported by
+  relative path (`import "../core/Format.js" as Format`). Below the features nothing may import
+  upwards (`bin/check layers`), so a widget there cannot reach `App` or `Store` and takes only
+  what it shows. Features and app/ are not ranked: a screen imports `qs.app` for its typed
+  `App`, App creates the screens, and a feature may use another's widget (wiki's `GraphView`,
+  a past session's `CardGrid`), never its screen.
+- **Where a new file goes:** used by one feature, in that feature's folder; by several, in the
+  lowest folder that can hold it (a card's look in `content/`, a button in `ui/`). The folders
+  were cut along who uses what (2026-12-08); a flat root of 78 files was the alternative, and
+  grouping by role alone (`screens/`, `widgets/`, `js/`) was rejected for spreading one feature
+  over four folders when the suffix already says the role.
+
+qmllint cannot see Quickshell's `qs` modules, so `bin/check lint` lints a copy laid out as
+`qs/<folder>` with a generated qmldir per folder (qs-kit's `QML_MODULES`). qmltestrunner cannot
+either, so a unit test loads only `.js` files and `app/Navigator.qml`, which imports no module.
+
 ## The parts
 
-**QML** (repo root, one Quickshell config, as Omvision). `omvida.qml` is only the `ShellRoot`;
+**QML** (one Quickshell config, as Omvision; folders above). `omvida.qml` is only the `ShellRoot`;
 the app is `App.qml`, a type of its own, which holds the parts and the window. The parts are
 types too: `Store.qml` (the data the screens share, the wiki index, the deck overview, all
 cards, and both backends), `Navigator.qml` (the screen, the open page, back and forward) and
