@@ -13,7 +13,7 @@ import qs.core
 // the session's, so undo, catching up and the log need nothing of code cards.
 //
 // A hint (Ctrl+H, once a check has failed, as giving up) is a nudge the deck
-// server asks Claude for (agentic-spaced-repetition's exercise-hints.ts): it sees
+// server asks Claude for (agentic-spaced-repetition's claude/hints.ts): it sees
 // the code as typed and the hints before, so each goes a step further. Hints stay
 // up while typing, unlike a check's result, as they are about the card and not
 // the code of a moment ago. With one shown, a pass rates Hard: the server's rule,

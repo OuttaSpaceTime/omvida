@@ -158,7 +158,7 @@ ever shows it.
 
 **Code cards** are cards answered by running them, after Execute Program, which the developer has
 used and rates highly. What a card is and what counts as passing are agentic-spaced-repetition's (its
-`exercises.ts` and `exercise-sandbox.ts`): `nextCard` sends what to draw and no answer, `runExercise`
+`exercises.ts` and `exercises/sandbox.ts`): `nextCard` sends what to draw and no answer, `runExercise`
 and `revealExercise` send back verdicts, shown verbatim. The app runs a card only on a check, with the
 animation, never at a pause in the typing: the developer asked for that, some runs are slow
 (Postgres, a page in Chromium), and a prediction's output would be its answer. Typing clears what the last
@@ -167,7 +167,7 @@ each when Shift+Enter moves on from the result (or Esc ends the session on it): 
 nothing, and no rating is asked for. That replaced the "suggest, you confirm" this began with, because
 Execute Program asks for no grade either. It moved on by itself at first; the developer wants to read the result. A slip can still be fixed: Ctrl+Z brings the card back, with the keycaps. A hint (Ctrl+H, once a check has failed, as giving up) is
 the deck server's too: `hintExercise` runs the code as typed and asks Claude (Haiku, through grading's API call) for one nudge that
-never gives the solution, with the hints before it so each goes further (agentic-spaced-repetition's `exercise-hints.ts`). The
+never gives the solution, with the hints before it so each goes further (agentic-spaced-repetition's `claude/hints.ts`). The
 developer chose this on 2026-12-07 over hints written on the card (none on any existing card) and showing the solution piece by
 piece (it teaches spelling). A pass after a hint rates Hard: the app says `hinted` with each check and the server decides. The
 answer, once up, has a button for Ctrl+D's discuss, whose prompt on a code card says what ran, the hints and whether it was given up

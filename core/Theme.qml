@@ -349,7 +349,7 @@ QtObject {
   readonly property int codeShakeDuration: 400
   readonly property int codeShakeDistance: 6
   readonly property int codeFlashDuration: 450
-  // A page's picture, as the deck server draws it (exercise-runners.ts, PAGE): 400 by 240.
+  // A page's picture, as the deck server draws it (exercises/runners.ts, PAGE): 400 by 240.
   readonly property real codePictureRatio: 0.6
   // A sheet sliding in from the edge: quick, but long enough to be seen
   // arriving from somewhere.

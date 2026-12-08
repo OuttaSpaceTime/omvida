@@ -1,7 +1,7 @@
 .pragma library
 
 // What the panel says, from the deck's overview (agentic-spaced-repetition's
-// src/core/overview.ts, through `srs overview`). Pure: tests/unit in the
+// src/core/reports/overview.ts, through `srs overview`). Pure: tests/unit in the
 // Omvida repo runs it under qmltestrunner. The verdicts are the deck's own,
 // shown verbatim, never re-derived here.
 
