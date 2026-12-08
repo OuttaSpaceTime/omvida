@@ -157,7 +157,10 @@ Item {
       return rows.concat(cardKeys, history, typing)
     }
     if (s.isCode && s.code.rating > 0)
-      return [{ keys: "shift+enter", label: s.code.gaveUp ? "next, rated " + Format.ratingName(s.code.rating).toLowerCase() : "next", run: function() { s.submit(s.code.rating) } }]
+      // The rating the deck server gave is named unless it is Good, a plain
+      // pass's, where "next" is all there is to say. Asked of the rating, not of
+      // how it came (a give-up, say), so a new way to it needs nothing here.
+      return [{ keys: "shift+enter", label: s.code.rating !== 3 ? "next, rated " + Format.ratingName(s.code.rating).toLowerCase() : "next", run: function() { s.submit(s.code.rating) } }]
         .concat(cardKeys, history)
     if (s.frontShown) return [
       { keys: "shift+enter", label: "reveal", run: function() { s.reveal(false) } },
