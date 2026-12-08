@@ -127,7 +127,9 @@ Execute Program asks for no grade either. It moved on by itself at first; the de
 the deck server's too: `hintExercise` runs the code as typed and asks Claude (Haiku, through grading's API call) for one nudge that
 never gives the solution, with the hints before it so each goes further (agentic-spaced-repetition's `exercise-hints.ts`). The
 developer chose this on 2026-12-07 over hints written on the card (none on any existing card) and showing the solution piece by
-piece (it teaches spelling). A pass after a hint rates Hard: the app says `hinted` with each check and the server decides. `StudySession` holds
+piece (it teaches spelling). A pass after a hint rates Hard: the app says `hinted` with each check and the server decides. The
+answer, once up, has a button for Ctrl+D's discuss, whose prompt on a code card says what ran, the hints and whether it was given up
+(`Launch.discussPrompt`). `StudySession` holds
 the state, on its existing phases (answering, then revealed, then submitting), so undo, catching up and
 the log needed nothing new. On Anki it is an ordinary card, rated by hand; the study repo's anki-sync
 carries the exercise in a hidden field. A page's card (`lang` html, its CSS included) is drawn by the deck server's

@@ -38,7 +38,13 @@ function cardBlock(card) {
 // content format, the quality reference), and the study session picks the
 // saved card up by itself (StudySession.catchUp). The rating stays with the
 // app (the developer rates when back), so Claude must not submit a review.
-function discussPrompt(card, answer, suggestion) {
+//
+// `code`, on a code card, is the try (CodeAttempt.account): { answers, verdict,
+// gaveUp, hints }. It replaces "My answer", since the typed answer of a code card
+// is its blanks run together, which says nothing of which blank was which, and
+// the card's sides alone don't say what ran or what was shown. Given up, the
+// blanks hold the solution, and the prompt says so.
+function discussPrompt(card, answer, suggestion, code) {
   var lines = [
     "I'm studying in the Omvida app and want to discuss this flashcard. Two kinds of talk can happen here; follow which one I'm in.\n"
     + "- Learning the concept (I'm trying to recall or understand it): use the /study skill's Socratic mode "
@@ -51,13 +57,32 @@ function discussPrompt(card, answer, suggestion) {
     + "If you notice a quality problem with the card yourself, say so and offer to fix it. "
     + "Don't rate the card or call submit_review: Omvida records my rating.",
     "",
-    cardBlock(card),
-    "",
-    "My answer:",
-    answer && answer.trim() !== "" ? answer.trim() : "(I didn't type one)"
+    cardBlock(card)
   ]
+  if (code) lines.push("", codeTryText(card, code))
+  else lines.push("", "My answer:", answer && answer.trim() !== "" ? answer.trim() : "(I didn't type one)")
   if (suggestion) {
     lines.push("", "Suggested rating: " + Format.ratingName(suggestion.rating) + " (" + suggestion.rating + "). " + suggestion.reason)
+  }
+  return lines.join("\n")
+}
+
+// A code card's try, for the discuss prompt: what ran, what came of it, and the
+// hints shown. A blank's text goes on its own lines when it has several.
+function codeTryText(card, code) {
+  var predict = card.exercise && card.exercise.kind === "predict"
+  var label = predict ? "Case " : "Blank "
+  var lines = ["This is a code card (" + (card.exercise ? card.exercise.kind + ", " + card.exercise.lang : "code")
+    + "): answered by running it in the app, which also judged it."]
+  lines.push(code.gaveUp ? "I gave up, and the app showed the solution:" : "What I typed:")
+  code.answers.forEach(function(a, i) {
+    var text = a.trim() === "" ? "(empty)" : a
+    lines.push(label + (i + 1) + ":" + (text.indexOf("\n") !== -1 ? "\n" + text : " " + text))
+  })
+  if (!code.gaveUp) lines.push("Last check: " + (code.verdict !== "" ? code.verdict : "not checked yet"))
+  if (code.hints.length) {
+    lines.push("Hints the app gave me:")
+    code.hints.forEach(function(h, i) { lines.push((i + 1) + ". " + h) })
   }
   return lines.join("\n")
 }
@@ -75,8 +100,8 @@ var DISCUSS_FLAGS = [
   "--settings", JSON.stringify({ enabledPlugins: { "ponytail@ponytail": false } })
 ]
 
-function discussArgv(studyDir, card, answer, suggestion) {
-  return kittyArgv(studyDir, "Omvida · Discuss", [discussPrompt(card, answer, suggestion)].concat(DISCUSS_FLAGS))
+function discussArgv(studyDir, card, answer, suggestion, code) {
+  return kittyArgv(studyDir, "Omvida · Discuss", [discussPrompt(card, answer, suggestion, code)].concat(DISCUSS_FLAGS))
 }
 
 // A skill on a topic: `/study-flashcard` (Add -> Flashcards: suggest fronts,

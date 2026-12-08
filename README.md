@@ -44,7 +44,8 @@ what you type is really run, in the deck server's sandbox, and compared by value
 answer passes. Nothing runs while you type. **Shift+Enter** checks (Enter too in a one-line
 blank), and a wrong try costs nothing. A pass is rated Good, after a second Shift+Enter; once a check
 has failed, **Ctrl+H** asks Claude for a hint (each press goes a step further; a pass after one is
-rated Hard) and **Ctrl+G** gives up, shows the solution and rates Again. **Tab** moves between blanks;
+rated Hard) and **Ctrl+G** gives up, shows the solution and rates Again. Once the answer is up, a
+**discuss in Claude Code** button opens a session on the card and your try. **Tab** moves between blanks;
 in a block to write, Tab indents and **Ctrl+Tab** moves on. There is no rating to choose, though
 Ctrl+Z brings the card back with the keycaps, to correct it by hand.
 

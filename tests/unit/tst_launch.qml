@@ -34,6 +34,27 @@ TestCase {
     compare(JSON.parse(argv[12]).enabledPlugins["ponytail@ponytail"], false)
   }
 
+  // A code card's try replaces "My answer": each blank, what ran, the hints.
+  function test_discuss_a_code_card_says_what_ran() {
+    var code = { id: "c2", deck: "Ruby", front: "Double it.", back: "Multiplying doubles.",
+                 exercise: { kind: "fill", lang: "ruby" } }
+    var prompt = L.discussPrompt(code, "2\nx", null,
+      { answers: ["3", "a\nb"], verdict: "doesn't match", gaveUp: false, hints: ["Look at the factor."] })
+    verify(prompt.indexOf("This is a code card (fill, ruby)") !== -1)
+    verify(prompt.indexOf("What I typed:\nBlank 1: 3\nBlank 2:\na\nb") !== -1, prompt)
+    verify(prompt.indexOf("Last check: doesn't match") !== -1)
+    verify(prompt.indexOf("Hints the app gave me:\n1. Look at the factor.") !== -1)
+    verify(prompt.indexOf("My answer:") === -1)
+    var given = L.discussPrompt(code, "", null, { answers: ["2"], verdict: "", gaveUp: true, hints: [] })
+    verify(given.indexOf("I gave up, and the app showed the solution:\nBlank 1: 2") !== -1)
+    verify(given.indexOf("Last check") === -1)
+    verify(given.indexOf("Hints") === -1)
+    var predict = L.discussPrompt({ id: "c3", deck: "Ruby", front: "F", back: "B", exercise: { kind: "predict", lang: "ruby" } }, "",
+                                  null, { answers: [""], verdict: "", gaveUp: false, hints: [] })
+    verify(predict.indexOf("Case 1: (empty)") !== -1)
+    verify(predict.indexOf("Last check: not checked yet") !== -1)
+  }
+
   function test_add_commands_call_the_skills() {
     compare(L.skillArgv("/s", "t", "/study-flashcard", " HTTP caching ", "")[8], "/study-flashcard HTTP caching")
     compare(L.skillArgv("/s", "t", "/study-walkthrough --write", "ETags", "wiki page web/http-caching")[8], "/study-walkthrough --write ETags\n\nContext: wiki page web/http-caching")

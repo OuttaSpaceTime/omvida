@@ -436,6 +436,31 @@ OmvidaTest {
     tryVerify(function() { return study.code.hints.length === 1 }, 5000)
   }
 
+  // ---- discussing the answer -----------------------------------------------------
+  // Under the why, once it is over: Ctrl+D's discuss, with what ran.
+  function test_the_answer_has_a_discuss_button_that_opens_claude_with_the_try() {
+    onCard("fill")
+    compare(findNamed(target, "codeDiscuss"), null, "not before the answer")
+    type("select")
+    key(Qt.Key_Return, Qt.ShiftModifier)
+    tryVerify(function() { return study.code.canHint }, 5000)
+    key(Qt.Key_H, Qt.ControlModifier)
+    tryVerify(function() { return study.code.hints.length === 1 }, 5000)
+    key(Qt.Key_G, Qt.ControlModifier)
+    tryCompare(study, "phase", "revealed", 5000)
+    var before = kittyCalls().length
+    click("codeDiscuss")
+    tryVerify(function() { return kittyCalls().length === before + 1 }, 3000)
+    var argv = kittyCalls()[before]
+    var prompt = argv[argv.indexOf("claude") + 1]
+    verify(prompt.indexOf("This is a code card (fill, ruby)") !== -1, prompt)
+    verify(prompt.indexOf("I gave up, and the app showed the solution:\nBlank 1: map") !== -1, prompt)
+    verify(prompt.indexOf("Hints the app gave me:\n1. Fixture hint 1.") !== -1, prompt)
+    verify(prompt.indexOf("My answer:") === -1, "the blanks instead of the answer run together")
+    compare(study.phase, "revealed", "the card stays up")
+    compare(reviews().length, 0)
+  }
+
   // ---- around it -----------------------------------------------------------------
   function test_undo_brings_a_passed_card_back_with_its_answer_and_the_keycaps() {
     onCard("fill")

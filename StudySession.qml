@@ -599,10 +599,12 @@ QtObject {
     deck.call("skip", { sessionId: root.sessionId }, function() { root.loadNext() })
   }
 
+  // A code card's ends with the rating already its own (a pass, a give-up), so
+  // there is nothing to rate when back, only to move on.
   function discuss() {
     if (!root.card) return
-    root.launchRequested(Launch.discussArgv(Paths.studyDir, root.card, root.typed, root.suggestion),
-                    "Discussing in Claude Code. Rate the card when you're back.")
+    root.launchRequested(Launch.discussArgv(Paths.studyDir, root.card, root.typed, root.suggestion, root.isCode ? root.code.account() : null),
+                    root.isCode ? "Discussing in Claude Code." : "Discussing in Claude Code. Rate the card when you're back.")
   }
 
   // Ctrl+Q: the card's quality checked, and the card fixed if it is flawed,

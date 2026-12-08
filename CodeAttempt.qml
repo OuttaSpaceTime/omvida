@@ -110,6 +110,13 @@ QtObject {
     })
   }
 
+  // The try as the discuss prompt tells it (Launch.codeTryText): what is in the
+  // blanks, the last check's verdict, whether it was given up, the hints shown.
+  // Here, beside the state it reads, so the session asks for it whole.
+  function account() {
+    return { answers: root.answers, verdict: Exercise.verdict(root.result), gaveUp: root.gaveUp, hints: root.hints }
+  }
+
   // What the undo of a rating needs to bring this card back as it was.
   function snapshot() {
     return { answers: root.answers, result: root.result, explain: root.explain, gaveUp: root.gaveUp, hints: root.hints }

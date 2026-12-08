@@ -14,6 +14,7 @@ import "Format.js" as Format
 //     button for one more
 //   each case, expression over what it gives beside what it should
 //   the error, if there is one, and what the code printed
+//   once it is over, the why, and a way to discuss it in Claude Code
 //
 // Nothing runs while typing; a check (Shift+Enter) is the only run. The results
 // shake on a wrong answer or an error, and flash green on a pass, in the same
@@ -439,6 +440,17 @@ Column {
         width: parent.width
         html: root.session.code.explain
         size: Theme.bodySize
+      }
+
+      // And the way to talk it over: Ctrl+D (StudySession.discuss), which works
+      // on any card at any time, here as a button where the answer is read, as
+      // the developer asked (2026-12-07). The key itself is the key list's.
+      PlainButton {
+        objectName: "codeDiscuss"
+        visible: root.session.code.explain !== ""
+        icon: "discuss"
+        label: "discuss in Claude Code"
+        onActivated: root.session.discuss()
       }
     }
   }

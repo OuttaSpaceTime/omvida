@@ -100,7 +100,8 @@ while it fits.
   check has failed: a nudge from Claude, under a dim "hint" caption between the code and the results, in secondary ink,
   "asking Claude…" while it comes; each press adds one that goes further, and they stay while you type. Under them a quiet
   "hint" button (then "another hint") does the same, from the first failed check until the card is over. A pass after a
-  hint is rated Hard, and the key list's "next" says "rated hard".
+  hint is rated Hard, and the key list's "next" says "rated hard". Once the why is up (a pass or a give-up), a quiet
+  "discuss in Claude Code" button under it does what Ctrl+D does.
 - Answering: the front large (20px), without its tags (they can give the answer away), then
   a borderless prompt: an accent `›` and the answer box ("answer, or leave
   empty").
