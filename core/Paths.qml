@@ -12,5 +12,5 @@ QtObject {
   readonly property string studyDir: Quickshell.env("OMVIDA_STUDY_DIR") || home + "/Code/study"
   readonly property string deckBin: root + "/bin/omvida-deck"
   readonly property string wikiBin: root + "/bin/omvida-wiki"
-  readonly property string ankiSync: studyDir + "/scripts/anki-sync"
+  readonly property string ankiSync: studyDir + "/bin/anki-sync"
 }

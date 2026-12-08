@@ -103,7 +103,7 @@ TestCase {
     verify(tools.indexOf("mcp__srs__update_card") !== -1)
     verify(tools.indexOf("mcp__srs__create_card") !== -1)
     verify(tools.indexOf("Bash") === -1, "no shell at large")
-    verify(tools.indexOf("Bash(scripts/card-quality-gate --judge *)") !== -1, "the one command: the gate's verdict")
+    verify(tools.indexOf("Bash(bin/card-quality-gate --judge *)") !== -1, "the one command: the gate's verdict")
     verify(tools.indexOf("mcp__srs__submit_review") === -1)
     var schema = JSON.parse(argv[argv.indexOf("--json-schema") + 1])
     compare(schema.required, ["outcome", "summary", "asked", "extra", "cards"])

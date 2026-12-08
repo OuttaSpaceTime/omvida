@@ -52,7 +52,7 @@ fi
 fmd="$(env -u OMVIDA_STUDY_DIR "$ROOT/bin/srs-dir")"
 
 export SRS_DIR="$fmd"
-# The wiki service imports the study repo's scripts/wiki: the real checkout's
+# The wiki service imports the study repo's studykit/wiki: the real checkout's
 # code, over the fixture's data.
 export OMVIDA_STUDY_CODE="${OMVIDA_STUDY_CODE:-$HOME/Code/study}"
 export PATH="$ROOT/tests/fixtures/bin:$HOME/.local/share/mise/shims:$PATH"

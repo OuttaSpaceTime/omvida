@@ -96,7 +96,7 @@ function codeTryText(card, code) {
 // shortcut: the server command repeats the study repo's .mcp.json; if that
 // changes, change it here too, or move alwaysLoad into that file.
 var DISCUSS_FLAGS = [
-  "--mcp-config", JSON.stringify({ mcpServers: { "srs": { command: "scripts/srs-mcp-server", alwaysLoad: true } } }),
+  "--mcp-config", JSON.stringify({ mcpServers: { "srs": { command: "bin/srs-mcp-server", alwaysLoad: true } } }),
   "--settings", JSON.stringify({ enabledPlugins: { "ponytail@ponytail": false } })
 ]
 
@@ -145,7 +145,7 @@ function headlessArgv(prompt, flags) {
 // repo's card-quality gate (a hook there).
 var CARD_CHECK_TOOLS = [
   "Read", "Glob", "Grep",
-  "Bash(scripts/card-quality-gate --judge *)", "Bash(scripts/card-links-sync)",
+  "Bash(bin/card-quality-gate --judge *)", "Bash(bin/card-links-sync)",
   "mcp__srs__get_card", "mcp__srs__find_similar_cards",
   "mcp__srs__update_card", "mcp__srs__create_card", "mcp__srs__delete_card",
   "mcp__srs__update_code_card", "mcp__srs__create_code_card", "mcp__srs__check_code_card",

@@ -2,7 +2,7 @@ import QtQuick
 import Quickshell.Io
 import qs.core
 
-// scripts/anki-sync in the study repo: /study runs it before a session, so
+// bin/anki-sync in the study repo: /study runs it before a session, so
 // phone reviews land before anything is counted, and after the log, so the
 // session's reviews reach the phone. Its output is one summary line. The app
 // shows it only when something moved, and a failure (offline, not logged in)

@@ -29,10 +29,10 @@ from typing import Any
 import yaml
 
 # The study repo's own rules for frontmatter, sections and links (its
-# scripts/wiki), so this app, lint and the index agree on what a page holds.
+# studykit/wiki), so this app, lint and the index agree on what a page holds.
 # __init__ puts the study checkout on sys.path.
-from scripts.wiki.frontmatter import extract_h2s, parse_frontmatter
-from scripts.wiki.links import link_targets
+from studykit.wiki.frontmatter import extract_h2s, parse_frontmatter
+from studykit.wiki.links import link_targets
 
 SKIP_DIRS = {"indexes"}
 

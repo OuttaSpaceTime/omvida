@@ -698,10 +698,10 @@ OmvidaTest {
     verify(alerts.indexOf("sync ✕") !== -1, "alerts: " + JSON.stringify(alerts))
   }
 
-  // The fixture study has no scripts/ at all (the sync counts as skipped);
+  // The fixture study has no bin/ at all (the sync counts as skipped);
   // these put a fake anki-sync there for one session start and take it away.
   function withFakeSync(script, fn) {
-    var path = studyDir + "/scripts/anki-sync"
+    var path = studyDir + "/bin/anki-sync"
     compare(run(["sh", "-c", "mkdir -p \"$(dirname \"$1\")\" && printf '%s' \"$2\" > \"$1\" && chmod +x \"$1\"", "sh", path, script]).code, 0, "fake written")
     try { fn() } finally { run(["rm", "-f", "--", path]) }
   }

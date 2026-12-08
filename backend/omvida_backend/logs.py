@@ -1,7 +1,7 @@
 """Study session entries in the study repo's daily logs (AGENTS.md, Session Logs).
 
 `logs/MM/YYYY-MM-DD.md`, append-only, written by the study repo's
-scripts/session_log.py (path, `# YYYY-MM-DD` header, `## Session N — Study
+studykit/session_log.py (path, `# YYYY-MM-DD` header, `## Session N — Study
 (HH:MM)` numbering across every session type). This module only decides the
 Study entry's fields, following /study's Phase 4 template, so /progress and
 /reflect read app sessions and chat sessions alike.
@@ -14,9 +14,9 @@ from pathlib import Path
 from typing import Any
 
 # The path, day header, numbering and append are the study repo's
-# (scripts/session_log.py, the one writer of the logs); __init__ puts the
+# (studykit/session_log.py, the one writer of the logs); __init__ puts the
 # study checkout on sys.path. Only the Study entry's fields are decided here.
-from scripts.session_log import append_session as _append_session
+from studykit.session_log import append_session as _append_session
 
 
 def study_fields(e: dict[str, Any]) -> list[tuple[str, str]]:
