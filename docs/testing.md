@@ -69,7 +69,7 @@ and stops.
   does, and watches the session catch up; tst_notes writes card notes and past sessions; tst_code
   runs code cards against the deck server's real sandbox, on `seed_deck.py <db> --code`, which also
   suspends every other card).
-  tst_cardcode rewrites every card to hold a `<pre>` block and checks it is a `cardCode` block, coloured by its tag's language and plain without one (`bin/shot -a precode`).
+  tst_cardcode rewrites every card to hold a `<pre>` block and checks it is a `cardFrontCode:<i>` block, coloured by its tag's language and plain without one (`bin/shot -a precode`).
   tst_studypages rates cards and watches the wiki panel's "From study" list and its file.
   tst_restday sets the fixture deck's Easy Days so today is a rest day: Study opens on the offer,
   Enter starts nothing, A studies the share, and nothing more is offered after it; a share the
@@ -94,7 +94,7 @@ and stops.
 | `keyHelp:<label>` | Study's key list (Alt+?), its rows: `keyHelp:reveal`, `keyHelp:skip`, `keyHelp:check quality`, `keyHelp:undo rating`, `keyHelp:redo rating`... |
 | `toast` (its `text`) | the window's toast |
 | `checkSlot`, `checkReport:<i>`, `checkHeadline:<i>`, `checkFront:<i>`, `checkText:<i>`, `checkAsked:<i>`, `checkExtra:<i>`, `checkCard:<i>:<j>`, `checkDismiss:<i>` | Ctrl+Q's results, over the screen above the status line; `checkDismiss` is the ✕ |
-| `studyCard` (its `opacity` fades between rated cards), `answerField`, `cardFront`, `cardRecap`, `cardBack`, `suggestionBox`, `suggestionLine` (`verdict`, `reason`) | the study card |
+| `studyCard` (its `opacity` fades between rated cards), `answerField`, `cardFront`, `cardRecap` (`cardFront` and `cardRecap` name their pieces: prose `<face>Text:<i>`, a `<pre>` block `<face>Code:<i>`, `i` the piece's place in the front), `cardBack`, `suggestionBox`, `suggestionLine` (`verdict`, `reason`) | the study card |
 | `rate:<1-4>` (`suggested`, `marked` (picked or taken), `chosen`; its `interval` label), `startSessionButton`, `studyAgainButton` | the study controls |
 | `codeCard` (`shaking`, `flashing`: the last check's animation), `codeBrief`, `codeListing`, `codeBlank:<i>`, `codeInk:<i>` (the coloured text over it), `codeVerdict`, `codePicture`, `codeTarget` (a page's), `codeCase:<i>`, `codeActual:<i>`, `codeExpected:<i>`, `codeError`, `codeOutput`, `codeExplain`, `codeResults`, `codeHints`, `codeHint:<i>`, `codeHinting` (one on its way), `codeHintButton`, `codeDiscuss` (the answer's discuss button) | a code card |
 | `leechRewrite`, `leechSplit`, `leechDrop`, `leechDropConfirm`, `leechKeep`, `leechContinue` | a leech |

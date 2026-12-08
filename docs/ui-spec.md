@@ -105,7 +105,8 @@ while it fits.
 - Answering: the front large (20px), without its tags (they can give the answer away), then
   a borderless prompt: an accent `›` and the answer box ("answer, or leave
   empty").
-- Revealed: the front cut to a dim three-line recap; a box split by a hairline, "› you" with
+- Revealed: the front cut to a dim three-line recap (a `<pre>` block in it, mostly a table, stays a
+  code block, every row); a box split by a hairline, "› you" with
   the typed answer (or "(nothing typed)") beside "back" on a faint fill; Claude's verdict as
   one line ("claude: good — reason", the verdict in its rating's colour; "claude: grading…"
   while it runs; the grader's error if it failed); then four keycaps, `1 again 1m` `2 hard 2d` `3 good ◂ 4d` `4 easy 12d`,

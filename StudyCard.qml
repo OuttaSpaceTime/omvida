@@ -110,18 +110,18 @@ Column {
     opacity: root.session.phase === "loading" ? 0.4 : 1
   }
 
-  // Once revealed, the front is only a reminder of the question: plain
-  // text, a few lines at most, so the answer and the back get the room.
-  UiText {
+  // Once revealed, the front is only a reminder of the question: dim, its
+  // prose plain and a few lines at most, so the answer and the back get the
+  // room. A <pre> block in it (a table, mostly) stays a block (CardFace's
+  // `proseLines` says why).
+  CardFace {
     objectName: "cardRecap"
     visible: root.showCard && root.session.backShown && !root.session.isCode
     width: parent.width
-    text: root.session.card ? Format.stripHtml(root.session.card.front) : ""
-    wrapMode: Text.Wrap
-    maximumLineCount: Theme.recapLines
-    elide: Text.ElideRight
-    lineHeight: Theme.proseLineHeight
-    font.pixelSize: Theme.bodySmallSize
+    proseLines: Theme.recapLines
+    html: root.session.card ? root.session.card.front : ""
+    tags: root.session.card ? root.session.card.tags : []
+    size: Theme.bodySmallSize
     color: Theme.dim
   }
 

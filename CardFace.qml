@@ -12,6 +12,16 @@ import "Format.js" as Format
 // wiki's code is (CodeHighlight). The language is the block's own
 // (<code class="language-ruby">) or else the card's `tags`, which usually name
 // it; with neither, the code stays plain.
+//
+// `proseLines` cuts each run of prose to that many lines, as plain text (Qt
+// elides only plain text), for a face that is only a reminder (StudyCard's
+// recap). It never cuts a <pre> block: a block is most often a table the
+// question is about (rows of `a | b | c`), and a table cut short says as little
+// as one run together into a line of plain text, which the recap was at first.
+//
+// Each piece is named after the face (`<objectName>Text:<i>`,
+// `<objectName>Code:<i>`, i its place in the HTML), so whoever names a face
+// finds its pieces and the face knows nothing of where it is shown.
 Column {
   id: root
 
@@ -21,6 +31,7 @@ Column {
   // The card's tags, for a block that names no language. A face with none
   // (a code card's brief, an explanation) is as plain as before.
   property var tags: []
+  property int proseLines: 0 // 0: the whole of it, as rich text
 
   spacing: Theme.spaceMd
 
@@ -29,12 +40,14 @@ Column {
     delegate: Loader {
       id: piece
       required property var modelData
+      required property int index
       width: root.width
-      sourceComponent: piece.modelData.kind === "code" ? codeBlock : prose
+      sourceComponent: piece.modelData.kind === "code" ? codeBlock : root.proseLines > 0 ? plainProse : prose
 
       Component {
         id: prose
         UiText {
+          objectName: root.objectName + "Text:" + piece.index
           textFormat: Text.RichText
           text: Theme.richTextStyle + piece.modelData.html
           wrapMode: Text.Wrap
@@ -45,10 +58,24 @@ Column {
           onLinkActivated: function(link) { if (Format.isExternalUrl(link)) Qt.openUrlExternally(link) }
         }
       }
+      // Cut: plain text, its entities decoded.
+      Component {
+        id: plainProse
+        UiText {
+          objectName: root.objectName + "Text:" + piece.index
+          text: Format.stripHtml(piece.modelData.html)
+          wrapMode: Text.Wrap
+          maximumLineCount: root.proseLines
+          elide: Text.ElideRight
+          font.pixelSize: root.size
+          color: root.color
+          lineHeight: Theme.proseLineHeight
+        }
+      }
       Component {
         id: codeBlock
         CodeBlock {
-          objectName: "cardCode"
+          objectName: root.objectName + "Code:" + piece.index
           html: CodeHighlight.html(piece.modelData.text, piece.modelData.lang, root.tags)
           code: piece.modelData.text
           lang: piece.modelData.lang
