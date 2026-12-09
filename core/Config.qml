@@ -53,6 +53,10 @@ QtObject {
   readonly property int cardCheckLimit: 2
 
   // ---- data limits ----------------------------------------------------------------------
+  // The reviews a day the workload should settle at: the target the deck
+  // server's load check (Store.loadLoadCheck) weighs New cards/day against.
+  // The developer's own figure (2026-12-09), not a rule of the deck's.
+  readonly property int loadTarget: 30
   // Home's past sessions: the newest few (Store.loadSessions).
   readonly property int homeSessions: 5
   // A summary's lapsed cards shown as rows; the rest are an "and N more" line.

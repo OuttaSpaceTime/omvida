@@ -27,6 +27,21 @@ Item {
   // The local day the overview was read on: a rest day is the overview's
   // (`ahead`), so one from yesterday must not decide today (overviewCurrent).
   property string overviewDay: ""
+  // The deck server's load check (`loadCheck`): the last weeks, the forecast
+  // under Anki's settings and the advice on New cards/day. Read on the day's
+  // first poll and after each session. The server keeps the day's forecast
+  // (its inputs end yesterday, so a session today does not rerun it): the
+  // first read of a day takes seconds, the rest a few queries. A session
+  // still moves what the advice reads of today: the unseen pool it drew from.
+  property var loadCheck: null
+  property string loadCheckDay: ""
+  property bool loadCheckRunning: false
+  // Asked again while a read was on its way (a session ended during it): read once more when it answers.
+  property bool loadCheckAgain: false
+  // The last read's error, or "": the panel says it rather than "forecasting…" for good.
+  property string loadCheckError: ""
+  // Reads asked of the server, for the tests to count.
+  property int loadCheckReads: 0
   property var recentPages: []
   property string status: ""            // a one-line note for the top bar
   property double refreshedAt: 0
@@ -91,6 +106,29 @@ Item {
   }
 
   function today() { return Qt.formatDate(new Date(), "yyyy-MM-dd") }
+
+  // One at a time: an ask while one is on its way is kept for when it
+  // answers, so a session ending during a read is not lost. A failed read
+  // still counts as the day's: the poll must not ask again every two seconds
+  // (a deck server without the method answers "unknown method" each time).
+  function loadLoadCheck() {
+    if (!deckClient.ready) return
+    if (root.loadCheckRunning) { root.loadCheckAgain = true; return }
+    root.loadCheckRunning = true
+    root.loadCheckAgain = false
+    root.loadCheckReads++
+    var day = root.today()
+    deckClient.call("loadCheck", { target: Config.loadTarget }, function(err, c) {
+      root.loadCheckRunning = false
+      root.loadCheckDay = day
+      root.loadCheckError = err ? String(err) : ""
+      if (!err) root.put("loadCheck", c)
+      if (root.loadCheckAgain) root.loadLoadCheck()
+    })
+  }
+
+  // A session just ended: it drew from the unseen pool the advice weighs.
+  onStudyingChanged: if (!studying) loadLoadCheck()
 
   // An overview read today: what Study may decide a rest day by.
   function overviewCurrent() { return root.overview !== null && root.overviewDay === root.today() }
@@ -191,6 +229,7 @@ Item {
       var deck = cards || ((reviews || root.scheduleStale) && !root.studying)
       if (reviews && !deck) root.scheduleStale = true
       if (deck || reviews || overviewToo || root.overviewAged()) root.loadOverview()
+      if (root.loadCheckDay !== root.today()) root.loadLoadCheck()
       if (deck) {
         root.scheduleStale = false
         root.loadCards()

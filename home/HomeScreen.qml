@@ -156,6 +156,15 @@ Item {
         }
       }
 
+      // ---- workload -----------------------------------------------------------
+      // Below past sessions, which are what Home is acted on from: the
+      // workload is read now and then, its advice changes over weeks.
+      LoadCheckPanel {
+        width: parent.width
+        check: root.store.loadCheck
+        failed: root.store.loadCheckError
+      }
+
       // ---- last studied -----------------------------------------------------
       Column {
         width: parent.width

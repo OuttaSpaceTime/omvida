@@ -109,11 +109,11 @@ QtObject {
     }
   }
 
-  // Pressure and calibration verdicts.
+  // Pressure and calibration verdicts, and the load check's advice (raise, hold, ease).
   function verdictColor(v) {
     if (v === "pause" || v === "over-difficult") return redText
-    if (v === "warn" || v === "under-difficult") return orangeText
-    if (v === "ok" || v === "calibrated") return greenText
+    if (v === "warn" || v === "under-difficult" || v === "ease") return orangeText
+    if (v === "ok" || v === "calibrated" || v === "raise") return greenText
     return dim
   }
 

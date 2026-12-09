@@ -79,6 +79,22 @@ Column {
     }
   }
 
+  // The load check's advice, when it has one to give (raise or ease the
+  // limit in Anki): the end of a session is when the last weeks are freshest
+  // in mind. Hold says nothing here; Home's Workload panel always shows it.
+  // Hidden while the check after the session is on its way, so it never
+  // shows the advice from before the session.
+  UiText {
+    objectName: "summaryLoad"
+    readonly property var advice: root.app.store.loadCheck ? root.app.store.loadCheck.advice : null
+    visible: !root.past && !root.app.store.loadCheckRunning && advice !== null && advice.verdict !== "hold"
+    width: root.width
+    wrapMode: Text.Wrap
+    text: advice ? advice.headline : ""
+    font.pixelSize: Theme.bodySmallSize
+    color: advice ? Theme.verdictColor(advice.verdict) : Theme.faint
+  }
+
   // The cards noted during the session (Ctrl+N), and the fix session for
   // them, which is the reason they were noted rather than fixed then.
   Row {

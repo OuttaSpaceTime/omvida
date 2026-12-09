@@ -99,7 +99,7 @@ and stops.
 | `rate:<1-4>` (`suggested`, `marked` (picked or taken), `chosen`; its `interval` label), `startSessionButton`, `studyAgainButton` | the study controls |
 | `codeCard` (`shaking`, `flashing`: the last check's animation), `codeBrief`, `codeListing`, `codeBlank:<i>`, `codeInk:<i>` (the coloured text over it), `codeVerdict`, `codePicture`, `codeTarget` (a page's), `codeCase:<i>`, `codeActual:<i>`, `codeExpected:<i>`, `codeError`, `codeOutput`, `codeExplain`, `codeResults`, `codeHints`, `codeHint:<i>`, `codeHinting` (one on its way), `codeHintButton`, `codeDiscuss` (the answer's discuss button) | a code card |
 | `leechRewrite`, `leechSplit`, `leechDrop`, `leechDropConfirm`, `leechKeep`, `leechContinue` | a leech |
-| `summary`, `summaryLine`, `summaryEmpty` (nothing reviewed: caught up, the daily limit, or the rest day's share already studied), `related:<path>`, `summaryLapses`, `lapse:<index>` (a lapsed card's row; a click opens its walkthrough) | the session summary |
+| `summary`, `summaryLine`, `summaryEmpty` (nothing reviewed: caught up, the daily limit, or the rest day's share already studied), `summaryLoad` (the load check's advice, shown only to raise or ease), `related:<path>`, `summaryLapses`, `lapse:<index>` (a lapsed card's row; a click opens its walkthrough) | the session summary |
 | `aheadPanel`, `aheadHeadline`, `aheadLine`, `aheadDays`, `studyAheadButton` | a rest day's offer on Study (`study.restDay`, `study.aheadPlan`) |
 | `pageTitle`, `wikiFlick`, `pageCardsButton`, `pageAddCards`, `pageExplore:<n>`, `pageDeeper`, `heading:<anchor>` | a wiki page |
 | `panelMode:context`, `panelMode:tree`, `tree:<path>`, `sibling:<path>`, `section:<anchor>` | the wiki side panel |
@@ -119,6 +119,7 @@ and stops.
 | `homeSessions`, `session:<i>` (a row; opens its page), `homeFixAll` | Home's past sessions |
 | `sessionScreen`, `sessionCard:<card id>` (a CardTile; a click shows its back), `tileRatings`; the summary's names above | a past session's page |
 | `loadChart`, `loadBar:<i>`, `loadCount:<i>` | Home's reviews-by-day chart |
+| `loadCheckPanel`, `loadCheckTarget`, `loadCheckFigure`, `loadCheckFacts`, `loadCheckForecast`, `loadCheckOptions` (their row), `loadCheckOption:<newPerDay>`, `loadCheckAdvice`, `loadCheckReason:<i>` | Home's Workload panel (the deck server's `loadCheck`) |
 | `homeScreen`, `homeStudyButton`, `homeCardsButton`, `homeWikiButton`, `recent:<path>`, `topic:<path>`, `dueFigure`, `pressureVerdict`, `calibrationVerdict` | home |
 
 ## What the tests don't cover

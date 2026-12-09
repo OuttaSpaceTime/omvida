@@ -29,6 +29,56 @@ OmvidaTest {
     verify(item("loadBar:16") !== null)
   }
 
+  // The Workload panel: the deck server's load check, its figures and its
+  // advice shown as they come (core/load in agentic-spaced-repetition).
+  function test_the_workload_panel_shows_the_load_check_verbatim() {
+    tryVerify(function() { return app.store.loadCheck !== null }, 30000, "the day's load check")
+    var c = app.store.loadCheck
+    var panel = item("loadCheckPanel")
+    compare(item("loadCheckFigure").text, panel.whole(c.measured.reviewsPerDay))
+    // Whole numbers, one decimal under 1 (the fixture's 0.2 would read 0).
+    compare(panel.whole(0.24), "0.2")
+    compare(panel.whole(16.3), "16")
+    compare(panel.whole(0), "0")
+    verify(item("loadCheckFacts").text.indexOf("studied " + c.measured.plannedDaysStudied + " of " + c.measured.plannedDays + " study days") !== -1, item("loadCheckFacts").text)
+    compare(item("loadCheckTarget").text, "target 30 a day")
+    verify(item("loadCheckForecast").text.indexOf("New cards/day " + c.current.newPerDay + ":") === 0, item("loadCheckForecast").text)
+    verify(item("loadCheckForecast").text.indexOf("(" + Math.round(c.current.settlesPerStudyDay) + " on a day you study)") !== -1, item("loadCheckForecast").text)
+    compare(item("loadCheckAdvice").text, c.advice.headline, "verbatim")
+    c.forecasts.forEach(function(f) { verify(item("loadCheckOption:" + f.newPerDay) !== null, "option " + f.newPerDay) })
+    for (let i = 0; i < c.advice.reasons.length; i++) compare(item("loadCheckReason:" + i).text, c.advice.reasons[i])
+  }
+
+  // Read once a day: a poll the same day asks nothing, one on another day
+  // asks again. The store counts its reads (loadCheckReads).
+  function test_the_load_check_is_read_once_a_day() {
+    tryVerify(function() { return app.store.loadCheck !== null && !app.store.loadCheckRunning }, 30000)
+    compare(app.store.loadCheckDay, app.store.today())
+    var reads = app.store.loadCheckReads
+    app.store.checkDeck(true)
+    // checkDeck decides once its stamp answers, in milliseconds; the server
+    // answers requests concurrently, so no later call marks that moment.
+    wait(1500)
+    compare(app.store.loadCheckReads, reads, "the same day: not read again")
+    // The day moved on (as at midnight): the next poll reads again.
+    app.store.loadCheckDay = ""
+    app.store.checkDeck()
+    tryVerify(function() { return app.store.loadCheckReads === reads + 1 }, 5000)
+    tryVerify(function() { return !app.store.loadCheckRunning }, 30000)
+  }
+
+  // A read that failed is said, not left as "forecasting…".
+  function test_the_workload_panel_says_a_failed_read() {
+    tryVerify(function() { return app.store.loadCheck !== null && !app.store.loadCheckRunning }, 30000)
+    var real = app.store.loadCheck
+    app.store.loadCheck = null
+    app.store.loadCheckError = "unknown method: loadCheck"
+    compare(item("loadCheckFacts").text, "not available: unknown method: loadCheck")
+    app.store.loadCheckError = ""
+    compare(item("loadCheckFacts").text, "forecasting…")
+    app.store.loadCheck = real
+  }
+
   // The deck and the wiki moved from a bordered "Browse the deck" button to
   // square icons beside Study now.
   function test_square_icons_open_the_deck_and_the_wiki() {

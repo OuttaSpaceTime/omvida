@@ -71,7 +71,12 @@ by day (today in the middle, studied behind it with Again in red, expected ahead
 side, then 2, 4 and 8 day totals, each bar's count above it; the bar overlay has the same chart), past
 sessions (the last five that reviewed something, a row each: when, then reviews, new cards if any, minutes,
 accuracy and how many were noted, dim, with "N lapses" in red; a click opens the session's page;
-`fix all · N notes` on the caption's right, in the accent), last
+`fix all · N notes` on the caption's right, in the accent), the workload (WORKLOAD · 30 DAYS, "target 30 a
+day" on the caption's right: the last 30 days' reviews a day as the figure, then minutes and study days studied,
+rest days apart; "New cards/day 5: about 20 a day next month, settling at 20 (30 on a day you study)"; each
+limit weighed as "4 a day → 19"; the deck server's advice, green to raise, orange to ease, dim to hold, and its
+reasons under it, small and dim; "forecasting…" while the day's first check runs, "not available: <error>" if
+it failed), last
 studied pages (latest review first, then coverage), recently updated, topic tiles (equal
 height, a hairline in the topic's colour over the name and three pages). Status line: HOME,
 the wiki's counts, ctrl+2 study, the shared hints, the pressure verdict while it is not ok.

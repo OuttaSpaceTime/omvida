@@ -69,6 +69,7 @@ OmvidaTest {
   function test_z_the_summary_offers_the_fix_and_keeps_its_pages_in_the_wiki() {
     app.study.fromStudy.clear()
     startSession()
+    var loadReads = app.store.loadCheckReads
     var noted = study.card.id
     key(Qt.Key_N, Qt.ControlModifier)
     tryVerify(function() { return app.noteOpen }, 3000)
@@ -98,6 +99,18 @@ OmvidaTest {
     tryCompare(study, "phase", "done", 8000)
     tryVerify(function() { return study.noted.length === 1 }, 5000, "the deck server's count: " + JSON.stringify(study.noted))
     compare(item("summaryNoted").text, "Noted 1 card")
+    // The load check is read again as the session ends; its advice shows
+    // here only when it says to change the limit, verbatim.
+    tryVerify(function() { return app.store.loadCheckReads > loadReads }, 5000, "read again at the session's end")
+    tryVerify(function() { return app.store.loadCheck !== null && !app.store.loadCheckRunning }, 30000)
+    var real = app.store.loadCheck
+    compare(findNamed(target, "summaryLoad") !== null, real.advice.verdict !== "hold")
+    var raise = "Room to learn more: set New cards/day in Anki from 5 to 6."
+    app.store.loadCheck = Object.assign({}, real, { advice: { verdict: "raise", headline: raise, reasons: [], suggestNewPerDay: 6 } })
+    compare(item("summaryLoad").text, raise)
+    app.store.loadCheck = Object.assign({}, real, { advice: { verdict: "hold", headline: "Hold.", reasons: [], suggestNewPerDay: null } })
+    verify(findNamed(target, "summaryLoad") === null, "hold says nothing here")
+    app.store.loadCheck = real
     var before = kittyCalls().length
     click("summaryFixNotes")
     tryVerify(function() { return kittyCalls().length === before + 1 }, 3000)
