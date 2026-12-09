@@ -137,8 +137,9 @@ while it fits.
 
 States: syncing (skip the sync), starting, answering, grading, revealed, submitting, blocked
 (a leech: why, its card between hairlines, rewrite/split in claude, keep as is, delete with a
-confirm, `enter continue`), done (the summary with how many cards were new, an honest duration, accuracy, lapses, leeches;
-related pages; a walkthrough offer per lapse; `enter start another session`, browse the wiki,
+confirm, `enter continue`), done (the summary with how many cards were new, an honest duration, accuracy, leeches; the
+lapsed cards as rows, each opening its walkthrough (a lapse is an Again on a card in review, so
+a new or learning card's Again is not one); related pages; `enter start another session`, browse the wiki,
 home; the cards noted, with "fix them in claude"), error (`enter try again`). The leech and the summary set their actions as plain words
 (`PlainButton.qml`), never a row of boxes. Keys: README's table; Enter and Esc also work on a
 leech, Enter on the summary.
@@ -226,8 +227,8 @@ help (it used to be a line beside the chips), with "dashed: shares a tag" around
 ## Session
 
 A past session's page, from a row of Home's past sessions. "Session · <when>", then the summary a
-session ends on (Study's, without the streak, the lapses line and the ways on), then every card it
-rated as the Cards screen's tiles, each with its ratings in order on the caption's right in their
+session ends on (Study's, without the streak and the ways on; its lapsed rows are the deck
+server's list), then every card it rated as the Cards screen's tiles, each with its ratings in order on the caption's right in their
 colours ("again ×2 good"); a click shows the back in the front's place. A card deleted since keeps
 its front, captioned "deleted". Status line: SESSION and when it was.
 

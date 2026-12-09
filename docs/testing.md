@@ -99,7 +99,7 @@ and stops.
 | `rate:<1-4>` (`suggested`, `marked` (picked or taken), `chosen`; its `interval` label), `startSessionButton`, `studyAgainButton` | the study controls |
 | `codeCard` (`shaking`, `flashing`: the last check's animation), `codeBrief`, `codeListing`, `codeBlank:<i>`, `codeInk:<i>` (the coloured text over it), `codeVerdict`, `codePicture`, `codeTarget` (a page's), `codeCase:<i>`, `codeActual:<i>`, `codeExpected:<i>`, `codeError`, `codeOutput`, `codeExplain`, `codeResults`, `codeHints`, `codeHint:<i>`, `codeHinting` (one on its way), `codeHintButton`, `codeDiscuss` (the answer's discuss button) | a code card |
 | `leechRewrite`, `leechSplit`, `leechDrop`, `leechDropConfirm`, `leechKeep`, `leechContinue` | a leech |
-| `summary`, `summaryLine`, `summaryEmpty` (nothing reviewed: caught up, the daily limit, or the rest day's share already studied), `related:<path>` | the session summary |
+| `summary`, `summaryLine`, `summaryEmpty` (nothing reviewed: caught up, the daily limit, or the rest day's share already studied), `related:<path>`, `summaryLapses`, `lapse:<index>` (a lapsed card's row; a click opens its walkthrough) | the session summary |
 | `aheadPanel`, `aheadHeadline`, `aheadLine`, `aheadDays`, `studyAheadButton` | a rest day's offer on Study (`study.restDay`, `study.aheadPlan`) |
 | `pageTitle`, `wikiFlick`, `pageCardsButton`, `pageAddCards`, `pageExplore:<n>`, `pageDeeper`, `heading:<anchor>` | a wiki page |
 | `panelMode:context`, `panelMode:tree`, `tree:<path>`, `sibling:<path>`, `section:<anchor>` | the wiki side panel |

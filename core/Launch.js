@@ -106,7 +106,7 @@ function discussArgv(studyDir, card, answer, suggestion, code) {
 
 // A skill on a topic: `/study-flashcard` (Add -> Flashcards: suggest fronts,
 // pick, create), `/study-walkthrough --write` (Add -> Wiki entry), or
-// `/study-walkthrough` (go deeper). `context` is where it came from: a wiki
+// `/study-walkthrough` (a lapsed card's row on the summary). `context` is where it came from: a wiki
 // page or a card.
 function skillArgv(studyDir, title, skill, topic, context) {
   var arg = skill + " " + topic.trim()

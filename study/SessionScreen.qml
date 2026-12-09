@@ -82,9 +82,13 @@ Item {
         width: parent.width
         app: root.app
         past: true
-        // The deck's accuracy and new-card count, as Home's row shows them:
-        // not recounted here (the reviews carry no card state to count from).
-        summaryData: root.session ? Object.assign(Session.summary(root.rec), { accuracy: root.session.accuracy, newCards: root.session.newCards }) : null
+        // The deck's accuracy, new-card count and lapses, as Home's row shows
+        // them: not recounted here. Older reviews carry no card state to count
+        // new cards from, and the lapses are the server's list, its rule.
+        summaryData: root.session ? Object.assign(Session.summary(root.rec), {
+          accuracy: root.session.accuracy, newCards: root.session.newCards,
+          lapses: root.session.lapses.map(function(l) { return Format.stripHtml(l.front) })
+        }) : null
         // Open notes only, as Home counts them: one resolved since is done.
         noted: root.session ? root.store.notedIds(root.session.noted) : []
         related: root.related

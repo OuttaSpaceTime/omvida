@@ -55,4 +55,6 @@ QtObject {
   // ---- data limits ----------------------------------------------------------------------
   // Home's past sessions: the newest few (Store.loadSessions).
   readonly property int homeSessions: 5
+  // A summary's lapsed cards shown as rows; the rest are an "and N more" line.
+  readonly property int summaryLapseRows: 5
 }

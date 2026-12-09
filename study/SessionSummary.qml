@@ -7,14 +7,18 @@ import qs.app
 import qs.core
 import qs.ui
 
-// The end of a session: what was studied and how it went, the wiki pages
-// connected to those cards (/study Phase 4), a walkthrough for what lapsed,
-// and the way on.
+// The end of a session: what was studied and how it went, the cards that
+// lapsed with a walkthrough for each, the wiki pages connected to those
+// cards (/study Phase 4), and the way on.
 //
 // It takes what it shows rather than a StudySession, because a past
 // session's page shows it too (SessionScreen, `past`): the same view, minus
-// today's streak and the ways on, which belong to a session just finished,
-// and the lapses line, since that page lists every card with its ratings.
+// today's streak and the ways on, which belong to a session just finished.
+//
+// The lapsed cards are rows like the related pages', one card a line, its
+// front elided to the width. They were once a red "Lapses: a; b; c" line
+// with a "/study-walkthrough <front>" button per card under it: the same
+// fronts twice, cut short mid-word, a red paragraph that read as a wall.
 //
 // Quiet, like the card before it: sections apart by hairlines, faint small
 // caps labels, and its actions as plain words (PlainButton). The status line
@@ -66,14 +70,6 @@ Column {
       color: Theme.secondaryInk
     }
     UiText {
-      visible: !root.past && root.summaryData && root.summaryData.lapses.length > 0
-      width: root.width
-      wrapMode: Text.Wrap
-      text: root.summaryData ? "Lapses: " + root.summaryData.lapses.join("; ") : ""
-      font.pixelSize: Theme.bodySmallSize
-      color: Theme.redText
-    }
-    UiText {
       visible: root.leeches.length > 0
       width: root.width
       wrapMode: Text.Wrap
@@ -111,6 +107,36 @@ Column {
     color: Theme.hairline
   }
 
+  // What lapsed, each card a row that opens its walkthrough (the skill, in
+  // kitty). Lapses are only Agains on cards in review (Session.isLapse): a
+  // new card's Again is part of learning it.
+  Column {
+    objectName: "summaryLapses"
+    visible: root.summaryData !== null && root.summaryData.lapses.length > 0
+    width: parent.width
+    spacing: Theme.spaceSm
+    SectionLabel { text: root.summaryData ? "Lapsed · " + root.summaryData.lapses.length : "" }
+    Repeater {
+      model: root.summaryData ? root.summaryData.lapses.slice(0, Config.summaryLapseRows) : []
+      delegate: ListRow {
+        id: lapseRow
+        required property var modelData
+        required property int index
+        objectName: "lapse:" + lapseRow.index
+        width: root.width
+        title: lapseRow.modelData
+        note: "walk through in claude"
+        onActivated: root.app.launch(Launch.skillArgv(Paths.studyDir, "Omvida · Walkthrough", "/study-walkthrough", lapseRow.modelData, ""), "Opened Claude Code")
+      }
+    }
+    UiText {
+      visible: root.summaryData !== null && root.summaryData.lapses.length > Config.summaryLapseRows
+      text: root.summaryData ? "and " + (root.summaryData.lapses.length - Config.summaryLapseRows) + " more" : ""
+      font.pixelSize: Theme.bodySmallSize
+      color: Theme.faint
+    }
+  }
+
   // /study Phase 4: pages connected to what was actually studied.
   Column {
     visible: root.summaryData !== null && root.summaryData.reviews > 0
@@ -135,25 +161,6 @@ Column {
         badge: relatedRow.modelData.lapsed > 0 ? "includes a lapse" : ""
         note: relatedRow.modelData.via === "cards" ? Format.plural(relatedRow.modelData.cards, "card") + " from this session" : "shares a tag"
         onActivated: root.app.nav.openPage(relatedRow.modelData.path, "")
-      }
-    }
-  }
-
-  // Offers: a walkthrough for what lapsed, cards for the gaps. Each is the
-  // skill's command as plain words.
-  Column {
-    visible: root.summaryData !== null && root.summaryData.lapses.length > 0
-    width: parent.width
-    spacing: Theme.spaceXs
-    SectionLabel { text: "Go deeper" }
-    Repeater {
-      model: root.summaryData ? root.summaryData.lapses.slice(0, 3) : []
-      delegate: PlainButton {
-        id: walkthroughButton
-        required property var modelData
-        tint: Theme.accentColor
-        label: "/study-walkthrough " + (walkthroughButton.modelData.length > 48 ? walkthroughButton.modelData.slice(0, 47) + "…" : walkthroughButton.modelData)
-        onActivated: root.app.launch(Launch.skillArgv(Paths.studyDir, "Omvida · Walkthrough", "/study-walkthrough", walkthroughButton.modelData, ""), "Opened Claude Code")
       }
     }
   }

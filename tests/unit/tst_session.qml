@@ -48,6 +48,40 @@ TestCase {
     compare(S.ratedCards(r), [{ id: "a", front: "A", ratings: [1, 3] }, { id: "b", front: "B", ratings: [3] }])
   }
 
+  // A lapse is an Again on a card in review: a new or learning card's Again is
+  // learning it, a relearning card's the lapse it is still relearning.
+  function test_only_an_again_on_a_review_card_is_a_lapse() {
+    var r = S.empty()
+    r = S.rated(r, card("n", ["web"], "new"), 1, 0, false, 1)
+    r = S.rated(r, card("n", ["web"], "learning"), 1, 0, true, 2)
+    r = S.rated(r, card("l", [], "relearning"), 1, 0, false, 3)
+    r = S.rated(r, card("r", [], "review"), 1, 0, false, 4)
+    compare(S.summary(r).lapses, ["Front r"])
+    compare(S.studiedCards(r).map(function(c) { return c.lapsed }), [false, false, true])
+    verify(!S.lapsed(r, "n"))
+    verify(S.lapsed(r, "r"))
+    compare(S.logEntry(r, null).lapses, ["Front r"])
+  }
+
+  // A past session's review carries its state from the server; one from before
+  // the server kept it counts, as the server counts it.
+  function test_a_past_review_lapses_by_its_state() {
+    var r = S.fromPast({ startTime: "2026-11-17T06:00:00.000Z", reviews: [
+      { cardId: "a", front: "A", tags: [], rating: 1, state: "new", reviewedAt: "2026-11-17T06:01:00.000Z" },
+      { cardId: "b", front: "B", tags: [], rating: 1, state: "review", reviewedAt: "2026-11-17T06:02:00.000Z" },
+      { cardId: "c", front: "C", tags: [], rating: 1, state: null, reviewedAt: "2026-11-17T06:03:00.000Z" }
+    ] })
+    compare(S.summary(r).lapses, ["B", "C"])
+  }
+
+  // The summary keeps a front whole (the view elides it); the log shortens it.
+  function test_a_long_front_is_whole_in_the_summary_and_short_in_the_log() {
+    var long = "x".repeat(80)
+    var r = S.rated(S.empty(), { id: "a", front: long, tags: [], state: "review" }, 1, 0, false, 1)
+    compare(S.summary(r).lapses, [long])
+    compare(S.logEntry(r, null).lapses[0].length, 60)
+  }
+
   function test_records_are_never_edited_in_place() {
     var a = S.empty()
     var b = S.rated(a, card("x"), 3, 3, false, 5)

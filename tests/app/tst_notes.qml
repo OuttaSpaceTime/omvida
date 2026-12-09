@@ -186,6 +186,11 @@ OmvidaTest {
     var page = item("sessionScreen")
     compare(item("summaryLine").text, "3 cards (1 new, +1 repeats) in 14 min")
     compare(item("summaryNoted").text, "Noted 1 card")
+    // The lapsed rows are the deck server's list, as many as Home's badge.
+    var past = findNamed(page, "summary")
+    compare(past.summaryData.lapses, app.store.sessions[i].lapses.map(function(l) { return l.front.replace(/<[^>]*>/g, "") }))
+    compare(past.summaryData.lapses.length, 2)
+    verify(findNamed(page, "lapse:1") !== null && findNamed(page, "lapse:2") === null, "a row each")
     compare(findNamed(page, "studyAgainButton"), null, "no way on from a past session")
     compare(page.cards.map(function(c) { return c.id + ":" + c.ratings.join(",") }),
             ["fixturecard0003:1,3", "fixturecard0002:1", "fixturecard0001:3"])

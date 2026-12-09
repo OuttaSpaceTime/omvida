@@ -147,12 +147,11 @@ QtObject {
 
   // ---- the pages study has touched --------------------------------------------------
   // The wiki panel's "From study" (FromStudy.qml). Failed in this session means by
-  // the ratings still standing: an Again followed by the repeat's Good is still a
-  // lapse, as in the summary (Session.studiedCards).
+  // the ratings still standing, as in the summary (Session.lapsed).
   readonly property FromStudy fromStudy: FromStudy {
     wikiService: root.wikiService
     lapsedHere: function(cardId) {
-      return root.rated.some(function(r) { return r.cardId === cardId && r.rating === 1 })
+      return Session.lapsed(root.rec, cardId)
     }
     onSaveFailed: function(text) { root.store.status = "study pages: " + text }
   }

@@ -13,7 +13,7 @@
 #       study | answer[:text] | pagecards | cardsnext[:n] | cardsflip |
 #       cardstags:<tag,tag> (picked) | cardspanel[:<tag,tag>] (the tag panel) |
 #       cardsdelete | studydelete (Del's dialog, left open) |
-#       done (rate all Good: the summary) | leech (a blocked session) |
+#       done (rate all Good: the summary) | done:again (each card's first showing Again: lapses) | leech (a blocked session) |
 #       syncfail (a card up, the sync's failure note) | keys (the key list)
 #       undo (a rating undone, its card back) | undokeys (the key list over it) |
 #       accept[:1-4] (an answer revealed, then rated: catch it with -f) |

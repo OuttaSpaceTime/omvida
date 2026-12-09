@@ -119,7 +119,7 @@ Rectangle {
     // it, so nothing is deleted.
     else if (a === "cardsdelete") driver.cardsScreen.askDelete()
     else if (a === "studydelete") { study.start(); whenPhase.run("answering", function() { driver.study.askDelete() }) }
-    else if (a === "done") { study.start(); rateAll.start() }
+    else if (a === "done") { rateAll.firstAgain = arg === "again"; study.start(); rateAll.start() }
     else if (a === "keys") { study.start(); whenPhase.run("answering", function() { driver.study.keysWanted() }) }
     else if (a === "graphlocal") driver.app.nav.openGraph(true)
     // On a wiki page: fold the side panel, open the graph rail, or both
@@ -223,15 +223,23 @@ Rectangle {
     }
   }
 
-  // Rating every card Good until the queue is empty: the summary.
+  // Rating every card Good until the queue is empty: the summary. With
+  // `firstAgain` (done:again), each card's first showing is rated Again, so
+  // the summary has lapses (the review cards') and a new card's Again that
+  // is not one.
   Timer {
     id: rateAll
+    property bool firstAgain: false
+    property var seen: ({})
     interval: 100
     repeat: true
     onTriggered: {
       var study = driver.study
-      if (study.phase === "done") stop()
-      else if (study.phase === "answering") study.submit(3)
+      if (study.phase === "done") { stop(); return }
+      if (study.phase !== "answering") return
+      var again = firstAgain && !seen[study.card.id]
+      seen[study.card.id] = true
+      study.submit(again ? 1 : 3)
     }
   }
 

@@ -9,7 +9,7 @@
 function empty() {
   return {
     firstShownMs: 0, lastRatedMs: 0,
-    reviews: [],      // { cardId, front, tags, rating, suggested, repeat, isNew, ratedMs }
+    reviews: [],      // { cardId, front, tags, rating, suggested, repeat, isNew, state, ratedMs }
     leeches: [],      // "front (N lapses) -> action"
     wikiExplored: []
   }
@@ -24,11 +24,12 @@ function shown(rec, nowMs) {
 
 // `card` is the card as it was shown, so its state is the one before this
 // rating: "new" is a card seen for the first time, as the deck server counts
-// a session's newCards.
+// a session's newCards, and the state is what tells a lapse (isLapse).
 function rated(rec, card, rating, suggested, repeat, nowMs) {
   var review = {
     cardId: card.id, front: Format.stripHtml(card.front), tags: card.tags || [],
-    rating: rating, suggested: suggested || 0, repeat: !!repeat, isNew: card.state === "new", ratedMs: nowMs
+    rating: rating, suggested: suggested || 0, repeat: !!repeat, isNew: card.state === "new",
+    state: card.state || null, ratedMs: nowMs
   }
   return patch(rec, { reviews: rec.reviews.concat([review]), lastRatedMs: nowMs })
 }
@@ -57,16 +58,18 @@ function explored(rec, path) {
 // A past session's record, from the deck server's `sessions` (every review
 // in its window), so Home can show its summary as the end of a session does.
 // The server keeps no suggested rating or leech decision, so those stay
-// empty; a card rated again in the window is a repeat, as it was live. Its
-// reviews carry no card state either: the session's own newCards stands in
-// for the count (SessionScreen, HomeScreen).
+// empty; a card rated again in the window is a repeat, as it was live. Each
+// review carries the card's state before it, which tells a lapse (isLapse),
+// but not on rows from before the server kept it, so isNew stays false and
+// the session's own newCards stands in for the count (SessionScreen,
+// HomeScreen).
 function fromPast(session) {
   var seen = {}
   var reviews = session.reviews.map(function(r) {
     var repeat = !!seen[r.cardId]
     seen[r.cardId] = true
     return { cardId: r.cardId, front: Format.stripHtml(r.front), tags: r.tags || [], rating: r.rating,
-             suggested: 0, repeat: repeat, isNew: false, ratedMs: Date.parse(r.reviewedAt) }
+             suggested: 0, repeat: repeat, isNew: false, state: r.state || null, ratedMs: Date.parse(r.reviewedAt) }
   })
   return patch(empty(), {
     reviews: reviews,
@@ -77,8 +80,25 @@ function fromPast(session) {
 
 function shorten(s, n) { return s.length > n ? s.slice(0, n - 1) + "…" : s }
 
+// A lapse is an Again on a card that was in Review: the deck server's rule
+// (recent-sessions.ts), and the one rating FSRS counts in a card's lapses. An
+// Again on a new or learning card is part of learning it, and one on a
+// relearning card is the same lapse not yet relearned. A review without a
+// state (a past one from before the server kept it) counts, as the server
+// counts it.
+function isLapse(rv) {
+  return rv.rating === 1 && (!rv.state || rv.state === "review")
+}
+
+// Whether `cardId` lapsed in the session, by the ratings still standing: an
+// Again followed by the repeat's Good is still a lapse.
+function lapsed(rec, cardId) {
+  return rec.reviews.some(function(rv) { return rv.cardId === cardId && isLapse(rv) })
+}
+
 // Unique cards (and how many of them were new), repeats, accuracy (Good or
-// Easy share), lapses, overrides.
+// Easy share), lapses (each lapsed card's front once, whole: the view elides
+// it to its width), overrides.
 function summary(rec) {
   var unique = {}, newCards = 0, repeats = 0, good = 0, overrides = 0, lapses = [], lapsedIds = {}
   rec.reviews.forEach(function(rv) {
@@ -89,9 +109,9 @@ function summary(rec) {
     }
     if (rv.rating >= 3) good++
     if (rv.suggested && rv.suggested !== rv.rating) overrides++
-    if (rv.rating === 1 && !lapsedIds[rv.cardId]) {
+    if (isLapse(rv) && !lapsedIds[rv.cardId]) {
       lapsedIds[rv.cardId] = true
-      lapses.push(shorten(rv.front, 60))
+      lapses.push(rv.front)
     }
   })
   var n = rec.reviews.length
@@ -108,12 +128,12 @@ function summary(rec) {
 }
 
 // What the related-pages ranking needs: each card once, lapsed if any of its
-// ratings was Again.
+// ratings was a lapse (isLapse).
 function studiedCards(rec) {
   var byId = {}, order = []
   rec.reviews.forEach(function(rv) {
     if (!byId[rv.cardId]) { byId[rv.cardId] = { id: rv.cardId, tags: rv.tags, lapsed: false }; order.push(rv.cardId) }
-    if (rv.rating === 1) byId[rv.cardId].lapsed = true
+    if (isLapse(rv)) byId[rv.cardId].lapsed = true
   })
   return order.map(function(id) { return byId[id] })
 }
@@ -140,7 +160,7 @@ function logEntry(rec, calibration) {
     repeats: s.repeats,
     accuracy: s.accuracy,
     calibration: Format.calibrationLine(calibration),
-    lapses: s.lapses,
+    lapses: s.lapses.map(function(f) { return shorten(f, 60) }),
     leeches: rec.leeches,
     overrides: s.overrides,
     duration: Format.durationText(s.minutes),
