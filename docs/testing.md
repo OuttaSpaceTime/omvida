@@ -119,7 +119,7 @@ and stops.
 | `homeSessions`, `session:<i>` (a row; opens its page), `homeFixAll` | Home's past sessions |
 | `sessionScreen`, `sessionCard:<card id>` (a CardTile; a click shows its back), `tileRatings`; the summary's names above | a past session's page |
 | `loadChart`, `loadBar:<i>`, `loadCount:<i>` | Home's reviews-by-day chart |
-| `loadCheckPanel`, `loadCheckTarget`, `loadCheckFigure`, `loadCheckFacts`, `loadCheckForecast`, `loadCheckOptions` (their row), `loadCheckOption:<newPerDay>`, `loadCheckAdvice`, `loadCheckReason:<i>` | Home's Workload panel (the deck server's `loadCheck`) |
+| `loadCheckPanel` (its `whole()` rounds figures), `loadCheckStatus` (forecasting, or not available), `loadCheckRow:<now|heading|goal>`, `loadCheckBar:<key>`, `loadCheckValue:<key>`, `loadCheckNote:<key>`, `loadCheckAdvice`, `loadCheckReason:<i>` | Home's Workload panel (the deck server's `loadCheck`) |
 | `homeScreen`, `homeStudyButton`, `homeCardsButton`, `homeWikiButton`, `recent:<path>`, `topic:<path>`, `dueFigure`, `pressureVerdict`, `calibrationVerdict` | home |
 
 ## What the tests don't cover

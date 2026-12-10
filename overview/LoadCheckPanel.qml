@@ -4,17 +4,27 @@ import QtQuick
 import qs.core
 import qs.ui
 
-// The workload: what the last 30 days asked, where the deck's load settles
-// under Anki's New cards/day, and the deck server's advice on that limit
-// (agentic-spaced-repetition's `loadCheck`, core/load). Every figure and the
-// advice come from the server as they are; nothing here weighs or rounds
-// beyond whole numbers for reading. The figures are calendar days' averages,
-// skipped days included, as the forecast skips days at the measured rate; a
-// day of study holds more, which the forecast line says too.
+// The workload, as three bars on one scale: Now (the last 30 days' reviews
+// a day), Heading (where the load settles under Anki's New cards/day) and
+// Goal (Config.loadTarget). Then the deck server's advice on that limit, a
+// plain sentence, and why, a sentence each. Everything comes from the deck
+// server's load check (agentic-spaced-repetition core/load) as it is; the
+// app only lays it out and rounds figures for reading.
+//
+// It was a line of figures, "New cards/day 5: about 20 a day next month,
+// settling at 20 (30 on a day you study)", a row of "4 a day → 19" per limit
+// weighed and terse reasons ("the backlog cap, not the limit, decides
+// intake"): the developer found it neither nice nor easy to read
+// (2026-12-10). Bars answer the question it is for, how far from the goal,
+// at a glance; the limits weighed are the advice's business, which says what
+// they decided.
+//
+// The bars share the Reviews by day chart's colours: studied grey for what
+// was, the accent for what is expected, and the goal an outline to reach.
 Column {
   id: root
   objectName: "loadCheckPanel"
-  spacing: Theme.spaceSm
+  spacing: Theme.spaceLg
 
   // The deck server's load check, or null while it loads (the day's first
   // check runs a forecast of a few seconds).
@@ -24,108 +34,136 @@ Column {
   readonly property var measured: root.check ? root.check.measured : null
   readonly property var current: root.check ? root.check.current : null
   readonly property var advice: root.check ? root.check.advice : null
+  readonly property int goal: root.check ? root.check.rules.targetReviewsPerDay : Config.loadTarget
+  readonly property color studiedColor: Qt.tint(Theme.background, Theme.alpha(Theme.foreground, 0.45))
 
   // Whole numbers read best; under 1 a whole number says 0, so one decimal there.
   function whole(n) { return n === null || n === undefined ? "–" : n > 0 && n < 1 ? n.toFixed(1) : String(Math.round(n)) }
 
-  Item {
-    width: parent.width
-    height: title.implicitHeight
-    SectionLabel { id: title; width: parent.width; divided: true; text: "Workload · " + (root.measured ? root.measured.windowDays : 30) + " days" }
-    UiText {
-      objectName: "loadCheckTarget"
-      visible: root.check !== null
-      anchors.right: parent.right
-      anchors.baseline: title.baseline
-      text: root.check ? "target " + root.check.rules.targetReviewsPerDay + " a day" : ""
-      font.pixelSize: Theme.captionSize
-      color: Theme.faint
-    }
-  }
+  // Read from `check` itself, not `measured` and `current`: those are bindings
+  // of their own, and for an instant after a new check they still hold null.
+  readonly property var rows: !root.check ? [] : [
+    {
+      key: "now", label: "Now", value: root.check.measured.reviewsPerDay, color: root.studiedColor,
+      note: "the last " + root.check.measured.windowDays + " days"
+        + (root.check.measured.minutesPerDay !== null ? " · " + root.whole(root.check.measured.minutesPerDay) + " min a day" : "")
+        + " · studied on " + root.check.measured.plannedDaysStudied + " of " + root.check.measured.plannedDays + " study days"
+    },
+    {
+      key: "heading", label: "Heading", value: root.check.current.settlesAt, color: Theme.accentColor,
+      note: "where it settles with " + root.check.current.newPerDay + " new cards a day"
+        + " · " + root.whole(root.check.current.settlesPerStudyDay) + " on the days you study"
+    },
+    { key: "goal", label: "Goal", value: root.goal, color: "transparent", note: "" }
+  ]
+  readonly property real scaleMax: !root.check ? 1 : Math.max(1, root.goal, root.check.measured.reviewsPerDay, root.check.current.settlesAt)
 
-  // The last weeks: the figure, then the time and the days studied.
-  Item {
-    width: parent.width
-    height: Math.max(figure.height, facts.y + facts.height)
-    UiText {
-      id: figure
-      objectName: "loadCheckFigure"
-      text: root.measured ? root.whole(root.measured.reviewsPerDay) : "–"
-      font.pixelSize: Theme.headingSize
-      font.bold: true
-      color: root.check ? Theme.foreground : Theme.faint
-    }
-    UiText {
-      id: facts
-      objectName: "loadCheckFacts"
-      x: figure.width + Theme.spaceMd
-      width: parent.width - x
-      wrapMode: Text.Wrap
-      anchors.baseline: figure.baseline
-      // Study days as the advice counts them: rest days (Easy Days at Minimum) apart.
-      text: !root.measured ? (root.failed !== "" ? "not available: " + root.failed : "forecasting…")
-        : "reviews a day"
-          + (root.measured.minutesPerDay !== null ? " · " + root.whole(root.measured.minutesPerDay) + " min" : "")
-          + " · studied " + root.measured.plannedDaysStudied + " of " + root.measured.plannedDays + " study days"
-      font.pixelSize: Theme.bodySmallSize
-      color: root.check ? Theme.secondaryInk : Theme.faint
-    }
-  }
+  SectionLabel { width: parent.width; divided: true; text: "Workload · reviews a day" }
 
-  // Where it settles: the current limit, then one either side.
+  // Before the first read, or after a failed one: one line saying which.
   UiText {
-    objectName: "loadCheckForecast"
-    visible: root.current !== null
+    objectName: "loadCheckStatus"
+    visible: root.check === null
     width: parent.width
     wrapMode: Text.Wrap
-    text: root.current
-      ? "New cards/day " + root.current.newPerDay + ": about " + root.whole(root.current.nextMonth)
-        + " a day next month, settling at " + root.whole(root.current.settlesAt)
-        + " (" + root.whole(root.current.settlesPerStudyDay) + " on a day you study)"
-      : ""
+    text: root.failed !== "" ? "Not available: " + root.failed : "forecasting…"
     font.pixelSize: Theme.bodySmallSize
+    color: Theme.faint
   }
-  Flow {
-    objectName: "loadCheckOptions"
-    visible: root.check !== null && root.check.forecasts.length > 1
+
+  // The labels' column and the figures' room are measured from the widest
+  // each can be, so a bar never runs into its figure (layout rule 4).
+  TextMetrics { id: labelMetrics; font.pixelSize: Theme.bodySmallSize; text: "Heading" }
+  TextMetrics { id: figureMetrics; font.pixelSize: Theme.bodySize; font.bold: true; text: "000" }
+
+  Column {
+    visible: root.check !== null
     width: parent.width
-    spacing: Theme.spaceLg
+    spacing: Theme.spaceMd
+
     Repeater {
-      model: root.check ? root.check.forecasts : []
-      delegate: UiText {
-        id: option
+      model: root.rows
+      delegate: Item {
+        id: row
         required property var modelData
-        objectName: "loadCheckOption:" + option.modelData.newPerDay
-        text: option.modelData.newPerDay + " a day → " + root.whole(option.modelData.settlesAt)
-        font.pixelSize: Theme.captionSize
-        font.bold: root.current !== null && option.modelData.newPerDay === root.current.newPerDay
-        color: Theme.dim
+        readonly property real labelWidth: labelMetrics.advanceWidth + Theme.spaceLg
+        readonly property real barRoom: Math.max(0, root.width - row.labelWidth - figureMetrics.advanceWidth - Theme.spaceSm)
+        objectName: "loadCheckRow:" + row.modelData.key
+        width: root.width
+        height: Math.max(label.height, figure.height) + (note.visible ? Theme.spaceXxs + note.height : 0)
+
+        UiText {
+          id: label
+          text: row.modelData.label
+          font.pixelSize: Theme.bodySmallSize
+          color: Theme.secondaryInk
+        }
+        Rectangle {
+          id: bar
+          objectName: "loadCheckBar:" + row.modelData.key
+          x: row.labelWidth
+          anchors.verticalCenter: label.verticalCenter
+          width: Math.max(Theme.hairlineWidth, row.barRoom * row.modelData.value / root.scaleMax)
+          height: Theme.spaceSm
+          color: row.modelData.color
+          border.width: row.modelData.key === "goal" ? Theme.hairlineWidth : 0
+          border.color: Theme.dim
+        }
+        UiText {
+          id: figure
+          objectName: "loadCheckValue:" + row.modelData.key
+          x: bar.x + bar.width + Theme.spaceSm
+          anchors.verticalCenter: label.verticalCenter
+          text: root.whole(row.modelData.value)
+          font.pixelSize: Theme.bodySize
+          font.bold: row.modelData.key !== "goal"
+          color: row.modelData.key === "goal" ? Theme.dim : Theme.foreground
+        }
+        UiText {
+          id: note
+          objectName: "loadCheckNote:" + row.modelData.key
+          visible: row.modelData.note !== ""
+          x: row.labelWidth
+          y: Math.max(label.height, figure.height) + Theme.spaceXxs
+          width: root.width - row.labelWidth
+          wrapMode: Text.Wrap
+          text: row.modelData.note
+          font.pixelSize: Theme.captionSize
+          color: Theme.dim
+        }
       }
     }
   }
 
-  // The advice, verbatim, and what decided it.
-  UiText {
-    objectName: "loadCheckAdvice"
+  // The advice: what to do, then why. Sentences from the deck server, verbatim.
+  Column {
     visible: root.advice !== null
     width: parent.width
-    wrapMode: Text.Wrap
-    text: root.advice ? root.advice.headline : ""
-    font.pixelSize: Theme.bodySmallSize
-    color: root.advice ? Theme.verdictColor(root.advice.verdict) : Theme.faint
-  }
-  Repeater {
-    model: root.advice ? root.advice.reasons : []
-    delegate: UiText {
-      id: reason
-      required property string modelData
-      required property int index
-      objectName: "loadCheckReason:" + reason.index
-      width: root.width
+    spacing: Theme.spaceXs
+
+    UiText {
+      objectName: "loadCheckAdvice"
+      width: parent.width
       wrapMode: Text.Wrap
-      text: reason.modelData
-      font.pixelSize: Theme.captionSize
-      color: Theme.dim
+      text: root.advice ? root.advice.headline : ""
+      font.pixelSize: Theme.bodySize
+      font.bold: true
+      // Hold is the usual answer and nothing to warn of: plain ink, not the verdicts' dim.
+      color: !root.advice ? Theme.faint : root.advice.verdict === "hold" ? Theme.foreground : Theme.verdictColor(root.advice.verdict)
+    }
+    Repeater {
+      model: root.advice ? root.advice.reasons : []
+      delegate: UiText {
+        id: reason
+        required property string modelData
+        required property int index
+        objectName: "loadCheckReason:" + reason.index
+        width: root.width
+        wrapMode: Text.Wrap
+        text: reason.modelData
+        font.pixelSize: Theme.bodySmallSize
+        color: Theme.secondaryInk
+      }
     }
   }
 }

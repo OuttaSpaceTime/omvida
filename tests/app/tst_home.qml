@@ -29,23 +29,27 @@ OmvidaTest {
     verify(item("loadBar:16") !== null)
   }
 
-  // The Workload panel: the deck server's load check, its figures and its
-  // advice shown as they come (core/load in agentic-spaced-repetition).
+  // The Workload panel: three bars on one scale (now, heading, goal) and the
+  // deck server's advice, its figures and sentences shown as they come
+  // (core/load in agentic-spaced-repetition).
   function test_the_workload_panel_shows_the_load_check_verbatim() {
     tryVerify(function() { return app.store.loadCheck !== null }, 30000, "the day's load check")
     var c = app.store.loadCheck
     var panel = item("loadCheckPanel")
-    compare(item("loadCheckFigure").text, panel.whole(c.measured.reviewsPerDay))
+    compare(item("loadCheckValue:now").text, panel.whole(c.measured.reviewsPerDay))
+    compare(item("loadCheckValue:heading").text, panel.whole(c.current.settlesAt))
+    compare(item("loadCheckValue:goal").text, "30")
     // Whole numbers, one decimal under 1 (the fixture's 0.2 would read 0).
     compare(panel.whole(0.24), "0.2")
     compare(panel.whole(16.3), "16")
     compare(panel.whole(0), "0")
-    verify(item("loadCheckFacts").text.indexOf("studied " + c.measured.plannedDaysStudied + " of " + c.measured.plannedDays + " study days") !== -1, item("loadCheckFacts").text)
-    compare(item("loadCheckTarget").text, "target 30 a day")
-    verify(item("loadCheckForecast").text.indexOf("New cards/day " + c.current.newPerDay + ":") === 0, item("loadCheckForecast").text)
-    verify(item("loadCheckForecast").text.indexOf("(" + Math.round(c.current.settlesPerStudyDay) + " on a day you study)") !== -1, item("loadCheckForecast").text)
+    verify(item("loadCheckNote:now").text.indexOf("studied on " + c.measured.plannedDaysStudied + " of " + c.measured.plannedDays + " study days") !== -1, item("loadCheckNote:now").text)
+    verify(item("loadCheckNote:heading").text.indexOf("with " + c.current.newPerDay + " new cards a day") !== -1, item("loadCheckNote:heading").text)
+    // One scale: the longest of the three is the widest bar.
+    var bars = ["now", "heading", "goal"].map(function(k) { return item("loadCheckBar:" + k).width })
+    var values = [c.measured.reviewsPerDay, c.current.settlesAt, 30]
+    compare(bars.indexOf(Math.max.apply(null, bars)), values.indexOf(Math.max.apply(null, values)))
     compare(item("loadCheckAdvice").text, c.advice.headline, "verbatim")
-    c.forecasts.forEach(function(f) { verify(item("loadCheckOption:" + f.newPerDay) !== null, "option " + f.newPerDay) })
     for (let i = 0; i < c.advice.reasons.length; i++) compare(item("loadCheckReason:" + i).text, c.advice.reasons[i])
   }
 
@@ -73,9 +77,9 @@ OmvidaTest {
     var real = app.store.loadCheck
     app.store.loadCheck = null
     app.store.loadCheckError = "unknown method: loadCheck"
-    compare(item("loadCheckFacts").text, "not available: unknown method: loadCheck")
+    compare(item("loadCheckStatus").text, "Not available: unknown method: loadCheck")
     app.store.loadCheckError = ""
-    compare(item("loadCheckFacts").text, "forecasting…")
+    compare(item("loadCheckStatus").text, "forecasting…")
     app.store.loadCheck = real
   }
 
