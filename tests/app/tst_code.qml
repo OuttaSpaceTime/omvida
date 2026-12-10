@@ -239,6 +239,23 @@ OmvidaTest {
     compare(reviews()[0], [cardId, 3])
   }
 
+  // The words besides a value are the deck server's, for the card's language:
+  // Ruby has no type check, so no "type error". A fill has none at all.
+  function test_a_prediction_says_it_may_answer_error_and_a_value_isnt_one() {
+    onCard("predict")
+    compare(item("codeOutcomes").text, "a value, or error")
+    type("error")
+    key(Qt.Key_Return, Qt.ShiftModifier)
+    tryVerify(function() { return item("codeCard").shaking }, 5000)
+    compare(verdict(), "doesn't match", "it gives a value, so error is wrong")
+    compare(item("codeActual:0").text, "–", "and says nothing of what it gives")
+  }
+
+  function test_a_fill_has_no_outcomes_line() {
+    onCard("fill")
+    compare(findNamed(target, "codeOutcomes"), null)
+  }
+
   function test_a_prediction_that_does_not_parse_says_so_and_isnt_wrong() {
     onCard("predict")
     type("[1,")

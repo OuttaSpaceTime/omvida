@@ -242,6 +242,19 @@ Column {
     }
   }
 
+  // What a prediction may answer besides a value: the deck server's list for
+  // this language (exercises.ts, OUTCOMES), so the app knows no language's
+  // rules. A fixed line, not each card's brief, so no card has to explain it
+  // (the developer chose this on 2026-12-10, after the gate made one card do so).
+  UiText {
+    objectName: "codeOutcomes"
+    visible: text !== ""
+    width: parent.width
+    text: Exercise.outcomesNote(root.exercise)
+    font.pixelSize: Theme.captionSize
+    color: Theme.dim
+  }
+
   // ---- the hints ---------------------------------------------------------------------
   // Above the results, which come and go with each check: the hints stay for
   // the card, as what they nudge towards does. Under their caption, as a case's

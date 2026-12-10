@@ -244,6 +244,16 @@ function verdict(result) {
   return ""
 }
 
+// The line under a prediction's prompts: what it may answer besides a value,
+// "a value, or error" or "a value, error or type error". Empty where there is
+// nothing besides (a fill, or a server too old to say).
+function outcomesNote(exercise) {
+  var words = exercise && exercise.outcomes ? exercise.outcomes : []
+  if (words.length === 0) return ""
+  if (words.length === 1) return "a value, or " + words[0]
+  return "a value, " + words.slice(0, -1).join(", ") + " or " + words[words.length - 1]
+}
+
 // What stopped the run before any case: a syntax error, an `exit`. An error
 // raised in a case is that case's output, and shown there.
 function errorText(result) {
