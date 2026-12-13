@@ -2,7 +2,7 @@
 .import "Format.js" as Format
 
 // Every command the app launches: mostly ones that hand a topic to Claude
-// Code, and an explorable's web app window (exploreArgv). Pure argv
+// Code, an explorable's web app window (exploreArgv) and omdialog (exploreTopicArgv). Pure argv
 // builders, so the prompts are pinned in tests/unit and the app only runs
 // what comes back (app.launch).
 //
@@ -246,6 +246,26 @@ function fixNotesArgv(studyDir, ids) {
 // work too, but lands as one more tab in a browser window.
 function exploreArgv(url) {
   return ["omarchy-launch-webapp", url]
+}
+
+// "Explore this": omdialog (Omvida's sibling, a terminal dialog) in kitty,
+// opened on a topic; it keeps the notebook under the study repo's explore/
+// folder. Not through Claude Code: omdialog talks to the model itself.
+// `--explore=TOPIC` as one argument, so a topic that starts with "-" (a card
+// front can) is never read as an option.
+function exploreTopicArgv(studyDir, topic) {
+  return ["kitty", "--directory", studyDir, "--title", "Omvida · Explore", "--class", "omdialog",
+          "omdialog", "--explore=" + exploreTopic(topic)]
+}
+
+// A card front or page title as a short topic: tags and whitespace gone, cut
+// at a word before 80 characters.
+function exploreTopic(text) {
+  var t = Format.htmlToText(text || "").replace(/\s+/g, " ").trim()
+  if (t.length <= 80) return t
+  var cut = t.slice(0, 80)
+  var sp = cut.lastIndexOf(" ")
+  return (sp > 40 ? cut.slice(0, sp) : cut).trim()
 }
 
 // Resume an Ask session interactively.

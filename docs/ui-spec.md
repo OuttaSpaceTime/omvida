@@ -169,7 +169,7 @@ it, subfolders, Outgoing, Linked from, each section under a hairline) or Tree. C
 breadcrumb, title, tags, updated and aliases (wrapped to the column), the cards button,
 Claude actions and an Explore per explorable (`Explore`, `Explore 2`..., each the page's
 `explorables` URL opened as an Omarchy web app window) as quiet text buttons, the page's blocks (code on a fill with no border), then
-Linked from / Links to under hairlines. Status line: WIKI and the page's or folder's path.
+Linked from / Links to under hairlines. Status line: WIKI and the page's or folder's path; on a page `x explore` opens omdialog in kitty on its title.
 Right (280px, wide windows only): the page's neighbourhood graph. Its left edge drags it wider
 (kept while the app runs, never past the page's reading column), and a full-screen icon in its
 corner opens the Graph screen around the page. Either panel folds away (the chevron in
@@ -201,7 +201,7 @@ the empty field drops the last pick, Esc or a click beside the sheet closes; the
 those keys while it is up.
 A `noted` chip (with its count, in the accent) keeps the cards with a note; picked, the header
 offers `fix it · N`, the noted cards left to Claude Code in one session. Under the stage, the
-card's note's first line (✎, accent) opens the note; N notes the stage's card. Tiles say `noted`.
+card's note's first line (✎, accent) opens the note; N notes the stage's card, X explores it (omdialog in kitty, on the card's front). Tiles say `noted`.
 Below, `NEXT UP · n · m passed` and the grid: 2–5 tiles a row, each a hairline rule, the card's
 tags and lapses, its position, and five lines of its front as plain text, so every tile is the
 same height.

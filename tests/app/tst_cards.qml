@@ -28,6 +28,19 @@ OmvidaTest {
     tryVerify(function() { return stage().activeFocus }, timeout, "the stage has the keyboard")
   }
 
+  // X on the stage opens omdialog (in kitty, in the study repo) on the card's
+  // front; the status line has the same hint.
+  function test_x_explores_the_stage_card() {
+    var before = kittyCalls().length
+    key(Qt.Key_X)
+    tryVerify(function() { return kittyCalls().length === before + 1 }, 3000)
+    var argv = kittyCalls()[before]
+    compare(argv.slice(-4, -1), ["--class", "omdialog", "omdialog"])
+    verify(argv[argv.length - 1].indexOf("--explore=") === 0, argv.join(" "))
+    verify(argv[argv.length - 1].length > "--explore=".length, "a topic")
+    verify(findNamed(target, "statusHint:explore") !== null, "the hint is in the status line")
+  }
+
   function test_state_and_text_filters() {
     click("stateChip:suspended")
     tryVerify(function() { return cardsScreen.filtered.length === 1 })

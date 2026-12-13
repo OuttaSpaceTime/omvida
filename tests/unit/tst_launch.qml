@@ -64,6 +64,16 @@ TestCase {
     compare(L.exploreArgv("https://claude.ai/artifact/abc"), ["omarchy-launch-webapp", "https://claude.ai/artifact/abc"])
   }
 
+  function test_explore_topic_opens_omdialog_in_kitty() {
+    compare(L.exploreTopicArgv("/s", "CSRF"), ["kitty", "--directory", "/s", "--title", "Omvida · Explore", "--class", "omdialog", "omdialog", "--explore=CSRF"])
+    // A front with markup, a leading dash and a long text is a short plain topic.
+    compare(L.exploreTopicArgv("/s", "<b>-x</b>  flag")[8], "--explore=-x flag")
+    var long = L.exploreTopic("word ".repeat(40))
+    verify(long.length <= 80 && long.slice(-4) === "word", long)
+    // Markup or whitespace alone is no topic: the screens launch nothing then.
+    compare(L.exploreTopic("<b> </b>"), "")
+  }
+
   function test_leech_prompts() {
     verify(L.leechArgv("/s", card, 6, "rewrite")[8].indexOf("update_card") !== -1)
     verify(L.leechArgv("/s", card, 6, "split")[8].indexOf("inheritFrom: \"c1\"") !== -1)

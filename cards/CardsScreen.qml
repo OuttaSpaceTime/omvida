@@ -4,6 +4,7 @@ import QtQuick.Controls
 
 import "Cards.js" as Cards
 import "../core/Format.js" as Format
+import "../core/Launch.js" as Launch
 import "../notes/NoteEdit.js" as NoteEdit
 import qs.app
 import qs.core
@@ -96,6 +97,7 @@ Item {
     { keys: "←", label: "back", run: function() { root.page(-1) } },
     { keys: "→", label: "next", run: function() { root.page(1) } },
     { keys: "n", label: "note", run: function() { root.noteStage() } },
+    { keys: "x", label: "explore", run: function() { root.exploreStage() } },
     { keys: "del", label: "delete", run: function() { root.askDelete() } }
   ]
   readonly property var statusAlerts: filtered.length === 0 && all.length > 0
@@ -105,6 +107,10 @@ Item {
   function flipStage() { flip.flipped = !flip.flipped }
   // The stage's card's note, new or as it is (NoteDialog.qml).
   function noteStage() { if (flip.card) app.openNote(flip.card, "") }
+  // omdialog on the stage's card front, in kitty (Launch.exploreTopicArgv).
+  function exploreStage() {
+    if (flip.card && Launch.exploreTopic(flip.card.front)) app.launch(Launch.exploreTopicArgv(Paths.studyDir, flip.card.front), "Opened omdialog")
+  }
   // The noted cards the filters leave, to Claude Code in one session. Its
   // button shows only with the noted filter on, so `filtered` is all noted.
   function fixNoted() {
@@ -209,6 +215,7 @@ Item {
     if (event.modifiers !== Qt.NoModifier || !flip.activeFocus) return
     if (event.key === Qt.Key_Delete) root.askDelete()
     else if (event.key === Qt.Key_N) root.noteStage()
+    else if (event.key === Qt.Key_X) root.exploreStage()
     else return
     event.accepted = true
   }

@@ -75,12 +75,19 @@ Item {
     var f = root.app.nav.wikiFolder
     return [{ text: root.path !== "" ? root.path : (f === "" ? "wiki" : f + "/") }]
   }
-  // The panels' keys, while there is room to show them.
+  // The panels' keys, while there is room to show them; x explores the open page.
   readonly property var statusHints: {
     var h = []
     if (root.sideFits) h.push({ keys: "[", label: "panel", run: function() { root.sideOpen = !root.sideOpen } })
     if (root.graphFits) h.push({ keys: "]", label: "graph", run: function() { root.graphOpen = !root.graphOpen } })
+    if (root.meta) h.push({ keys: "x", label: "explore", run: function() { root.exploreHere() } })
     return h
+  }
+
+  // omdialog on this page's title, in kitty (Launch.exploreTopicArgv). The
+  // page's explorable buttons below stay for pages that already have a web one.
+  function exploreHere() {
+    if (root.meta && Launch.exploreTopic(root.meta.title)) root.app.launch(Launch.exploreTopicArgv(Paths.studyDir, root.meta.title), "Opened omdialog")
   }
 
   // The screen holds the keyboard while shown so `[` and `]` reach it; the

@@ -121,6 +121,20 @@ OmvidaTest {
     compare(webappCalls()[0], ["https://claude.ai/artifact/fixture-csrf"])
   }
 
+  // X on a page opens omdialog on its title, in kitty; no page, no hint.
+  function test_x_explores_the_page_in_omdialog() {
+    app.nav.openPage("security/csrf", "")
+    tryVerify(function() { return wiki.loadedPath === "security/csrf" }, 8000)
+    wiki.takeFocus()
+    var before = kittyCalls().length
+    key(Qt.Key_X)
+    tryVerify(function() { return kittyCalls().length === before + 1 }, 3000)
+    var argv = kittyCalls()[before]
+    compare(argv[argv.length - 2], "omdialog")
+    compare(argv[argv.length - 1], "--explore=CSRF")
+    verify(findNamed(target, "statusHint:explore") !== null, "the hint is in the status line")
+  }
+
   function test_a_heading_link_scrolls_to_it() {
     app.nav.openPage("web/http-caching", "")
     tryVerify(function() { return wiki.loadedPath === "web/http-caching" }, 8000)
